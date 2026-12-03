@@ -278,6 +278,8 @@ void SmartRadarService::populate_file_menu()
   file_selector_combo_box->addItem("UMRRA4");
   file_selector_combo_box->addItem("UMRRA4 MSE");
   file_selector_combo_box->addItem("UMRRA1");
+  file_selector_combo_box->addItem("UMRRA1/C1 (Time Slot)");
+  file_selector_combo_box->addItem("UMRRA1/C1 (Serial Info)");
 }
 
 void SmartRadarService::on_param_selection()
@@ -410,11 +412,27 @@ void SmartRadarService::on_file_selected(int index)
       break;
     case 6:
       param_json_file_path = base_path +
-        "user_interface_umrra1_t166_b_automotive_v3_0_0/instructions/params/auto_interface_rrm.param";
+        "user_interface_umrra1_t166_b_automotive_v4_0_0/instructions/params/auto_interface_rrm.param";
       command_json_file_path = base_path +
-        "user_interface_umrra1_t166_b_automotive_v3_0_0/instructions/command/auto_interface_rrm.command";
+        "user_interface_umrra1_t166_b_automotive_v4_0_0/instructions/command/auto_interface_rrm.command";
       status_json_file_path = base_path +
-        "user_interface_umrra1_t166_b_automotive_v3_0_0/instructions/status/auto_interface_rrm.status";
+        "user_interface_umrra1_t166_b_automotive_v4_0_0/instructions/status/auto_interface_rrm.status";
+      break;
+    case 7:
+      param_json_file_path = base_path +
+        "user_interface_umrra1_t166_b_automotive_v4_0_0/instructions/params/auto_interface_time_slot_config.param";
+      command_json_file_path = base_path +
+        "user_interface_umrra1_t166_b_automotive_v4_0_0/instructions/command/auto_interface_rrm.command";
+      status_json_file_path = base_path +
+        "user_interface_umrra1_t166_b_automotive_v4_0_0/instructions/status/auto_interface_rrm.status";
+      break;
+    case 8:
+      param_json_file_path = base_path +
+        "user_interface_umrrc1_t193_automotive_v1_0_0/instructions/params/auto_interface_rrm.param";
+      command_json_file_path = base_path +
+        "user_interface_umrrc1_t193_automotive_v1_0_0/instructions/command/auto_interface_rrm.command";
+      status_json_file_path = base_path +
+        "user_interface_umrrc1_t193_automotive_v1_0_0/instructions/status/s6000_sensor_serial_info.status";
       break;
     default:
       return;
