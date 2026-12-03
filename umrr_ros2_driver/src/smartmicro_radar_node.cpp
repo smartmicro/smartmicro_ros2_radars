@@ -58,6 +58,8 @@
 #include <umrra1_t166_b_automotive_v2_0_1/comtargetlist/Target.h>
 #include <umrra1_t166_b_automotive_v3_0_0/comtargetlist/PortHeader.h>
 #include <umrra1_t166_b_automotive_v3_0_0/comtargetlist/Target.h>
+#include <umrrc1_t193_automotive_v1_0_0/comtargetlist/PortHeader.h>
+#include <umrrc1_t193_automotive_v1_0_0/comtargetlist/Target.h>
 #include <umrr9f_t169_automotive_v2_0_0/comtargetlistport/Target.h>
 #include <umrr9f_t169_automotive_v2_1_1/comtargetlist/PortHeader.h>
 #include <umrr9f_t169_automotive_v2_1_1/comtargetlist/Target.h>
@@ -75,6 +77,25 @@
 #include <umrr9f_t169_automotive_v3_2_0/comtargetbaselist/Target.h>
 #include <umrra4_automotive_v1_6_0/comtargetbaselist/ComTargetBaseList.h>
 #include <umrra4_automotive_v1_6_0/comtargetbaselist/Target.h>
+
+#include <umrr9d_t152_automotive_v2_0_0/comtargetlist/PortHeader.h>
+#include <umrr9d_t152_automotive_v2_0_0/comtargetlist/Target.h>
+#include <umrr9d_t152_automotive_v2_0_0/comtargetbaselist/ComTargetBaseList.h>
+#include <umrr9d_t152_automotive_v2_0_0/comtargetbaselist/Target.h>
+#include <umrr9d_t152_automotive_v2_0_0/faultreports/FaultReports.h>
+#include <umrr9d_t152_automotive_v2_0_0/faultreports/PortHeader.h>
+#include <umrr9f_t169_automotive_v4_0_0/comtargetlist/PortHeader.h>
+#include <umrr9f_t169_automotive_v4_0_0/comtargetlist/Target.h>
+#include <umrr9f_t169_automotive_v4_0_0/comtargetbaselist/ComTargetBaseList.h>
+#include <umrr9f_t169_automotive_v4_0_0/comtargetbaselist/Target.h>
+#include <umrr9f_t169_automotive_v4_0_0/faultreports/FaultReports.h>
+#include <umrr9f_t169_automotive_v4_0_0/faultreports/PortHeader.h>
+#include <umrra4_automotive_v2_0_0/comtargetlist/PortHeader.h>
+#include <umrra4_automotive_v2_0_0/comtargetlist/Target.h>
+#include <umrra4_automotive_v2_0_0/comtargetbaselist/ComTargetBaseList.h>
+#include <umrra4_automotive_v2_0_0/comtargetbaselist/Target.h>
+#include <umrra4_automotive_v2_0_0/faultreports/FaultReports.h>
+#include <umrra4_automotive_v2_0_0/faultreports/PortHeader.h>
 
 #include <umrra4_mse_v3_0_0/comobjectlist/ComObjectList.h>
 #include <umrra4_mse_v3_0_0/comobjectlist/Object.h>
@@ -174,7 +195,23 @@ constexpr bool supports_fault_reports(std::string_view model) noexcept
 {
   return model == "umrra4_mse_v3_0_0" || model == "umrr9f_mse_v2_0_0" ||
          model == "umrr9f_v3_2_0" || model == "umrr9d_v1_7_0" ||
-         model == "umrra4_v1_6_0";
+         model == "umrra4_v1_6_0"
+         || model == "umrr9d_v2_0_0"
+         || model == "umrr9f_v4_0_0"
+         || model == "umrra4_v2_0_0"
+         ;
+}
+
+// Responses are looked up by name and return all elements, so each name is queried once.
+std::vector<std::string> unique_names(const std::vector<std::string> & names)
+{
+  std::vector<std::string> result;
+  for (const auto & name : names) {
+    if (std::find(result.begin(), result.end(), name) == result.end()) {
+      result.push_back(name);
+    }
+  }
+  return result;
 }
 
 constexpr auto kClientsJsonTag = "clients";
@@ -358,10 +395,14 @@ void SmartmicroRadarNode::initialize_services()
   data_umrra4_mse_v2_1_0 = com::master::umrra4_mse_v2_1_0::DataStreamServiceIface::Get();
   data_umrra4_mse_v3_0_0 = com::master::umrra4_mse_v3_0_0::DataStreamServiceIface::Get();
   data_umrra4_v1_6_0 = com::master::umrra4_automotive_v1_6_0::DataStreamServiceIface::Get();
+  data_umrra4_v2_0_0 = com::master::umrra4_automotive_v2_0_0::DataStreamServiceIface::Get();
+  data_umrr9f_v4_0_0 = com::master::umrr9f_t169_automotive_v4_0_0::DataStreamServiceIface::Get();
+  data_umrr9d_v2_0_0 = com::master::umrr9d_t152_automotive_v2_0_0::DataStreamServiceIface::Get();
   data_umrra1_v1_0_0 = com::master::umrra1_t166_b_automotive_v1_0_0::DataStreamServiceIface::Get();
   data_umrra1_v2_0_0 = com::master::umrra1_t166_b_automotive_v2_0_0::DataStreamServiceIface::Get();
   data_umrra1_v2_0_1 = com::master::umrra1_t166_b_automotive_v2_0_1::DataStreamServiceIface::Get();
   data_umrra1_v3_0_0 = com::master::umrra1_t166_b_automotive_v3_0_0::DataStreamServiceIface::Get();
+  data_umrrc1_v1_0_0 = com::master::umrrc1_t193_automotive_v1_0_0::DataStreamServiceIface::Get();
 
   // Wait for initailization
   std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -372,12 +413,6 @@ void SmartmicroRadarNode::initialize_services()
     "smart_radar/set_radar_mode",
     std::bind(
       &SmartmicroRadarNode::set_radar_mode, this, std::placeholders::_1, std::placeholders::_2));
-
-  // create a ros2 service to change the IP address
-  ip_addr_srv_ = create_service<umrr_ros2_msgs::srv::SetIp>(
-    "smart_radar/set_ip_address",
-    std::bind(
-      &SmartmicroRadarNode::ip_address, this, std::placeholders::_1, std::placeholders::_2));
 
   // create a ros2 service to send command to radar
   command_srv_ = create_service<umrr_ros2_msgs::srv::SendCommand>(
@@ -768,6 +803,29 @@ void SmartmicroRadarNode::port_publishers(const detail::SensorConfig & sensor, s
     }
   }
 
+  if (sensor.model == "umrr9f_v4_0_0") {
+    if (
+      com::types::ERROR_CODE_OK !=
+      data_umrr9f_v4_0_0->RegisterComTargetListReceiveCallback(
+        sensor.id, std::bind(
+          &SmartmicroRadarNode::targetlist_callback_umrr9f_v4_0_0, this, sensor_idx,
+          std::placeholders::_1, std::placeholders::_2)))
+    {
+      RCLCPP_INFO(
+        this->get_logger(), "Failed to register targetlist callback for sensor umrr9f_v4_0_0");
+    }
+    if (
+      com::types::ERROR_CODE_OK !=
+      data_umrr9f_v4_0_0->RegisterFaultReportsReceiveCallback(
+        sensor.id, std::bind(
+          &SmartmicroRadarNode::faultreport_callback_umrr9f_v4_0_0, this, sensor_idx,
+          std::placeholders::_1, std::placeholders::_2)))
+    {
+      RCLCPP_INFO(
+        this->get_logger(), "Failed to register faultreport callback for sensor umrr9f_v4_0_0");
+    }
+  }
+
   if (
     sensor.model == "umrr9d_v1_0_3" &&
     com::types::ERROR_CODE_OK !=
@@ -843,6 +901,28 @@ void SmartmicroRadarNode::port_publishers(const detail::SensorConfig & sensor, s
         this->get_logger(), "Failed to register faultreport callback for sensor umrr9d_v1_7_0");
     }
   }
+  if (sensor.model == "umrr9d_v2_0_0") {
+    if (
+      com::types::ERROR_CODE_OK !=
+      data_umrr9d_v2_0_0->RegisterComTargetListReceiveCallback(
+        sensor.id, std::bind(
+          &SmartmicroRadarNode::targetlist_callback_umrr9d_v2_0_0, this, sensor_idx,
+          std::placeholders::_1, std::placeholders::_2)))
+    {
+      RCLCPP_INFO(
+        this->get_logger(), "Failed to register targetlist callback for sensor umrr9d_v2_0_0");
+    }
+    if (
+      com::types::ERROR_CODE_OK !=
+      data_umrr9d_v2_0_0->RegisterFaultReportsReceiveCallback(
+        sensor.id, std::bind(
+          &SmartmicroRadarNode::faultreport_callback_umrr9d_v2_0_0, this, sensor_idx,
+          std::placeholders::_1, std::placeholders::_2)))
+    {
+      RCLCPP_INFO(
+        this->get_logger(), "Failed to register faultreport callback for sensor umrr9d_v2_0_0");
+    }
+  }
   if (
     sensor.model == "umrra4_v1_0_1" &&
     com::types::ERROR_CODE_OK !=
@@ -900,6 +980,29 @@ void SmartmicroRadarNode::port_publishers(const detail::SensorConfig & sensor, s
     }
   }
 
+  if (sensor.model == "umrra4_v2_0_0") {
+    if (
+      com::types::ERROR_CODE_OK !=
+      data_umrra4_v2_0_0->RegisterComTargetListReceiveCallback(
+        sensor.id, std::bind(
+          &SmartmicroRadarNode::targetlist_callback_umrra4_v2_0_0, this, sensor_idx,
+          std::placeholders::_1, std::placeholders::_2)))
+    {
+      RCLCPP_INFO(
+        this->get_logger(), "Failed to register targetlist callback for sensor umrra4_v2_0_0");
+    }
+    if (
+      com::types::ERROR_CODE_OK !=
+      data_umrra4_v2_0_0->RegisterFaultReportsReceiveCallback(
+        sensor.id, std::bind(
+          &SmartmicroRadarNode::faultreport_callback_umrra4_v2_0_0, this, sensor_idx,
+          std::placeholders::_1, std::placeholders::_2)))
+    {
+      RCLCPP_INFO(
+        this->get_logger(), "Failed to register faultreport callback for sensor umrra4_v2_0_0");
+    }
+  }
+
   if (
     sensor.model == "umrra1_v1_0_0" &&
     com::types::ERROR_CODE_OK !=
@@ -943,6 +1046,17 @@ void SmartmicroRadarNode::port_publishers(const detail::SensorConfig & sensor, s
   {
     RCLCPP_INFO(
       this->get_logger(), "Failed to register targetlist callback for sensor umrra1_v3_0_0");
+  }
+  if (
+    sensor.model == "umrrc1_v1_0_0" &&
+    com::types::ERROR_CODE_OK !=
+    data_umrrc1_v1_0_0->RegisterComTargetListReceiveCallback(
+      sensor.id, std::bind(
+        &SmartmicroRadarNode::targetlist_callback_umrrc1_v1_0_0, this, sensor_idx,
+        std::placeholders::_1, std::placeholders::_2)))
+  {
+    RCLCPP_INFO(
+      this->get_logger(), "Failed to register targetlist callback for sensor umrrc1_v1_0_0");
   }
 }
 
@@ -1324,6 +1438,39 @@ void SmartmicroRadarNode::can_publishers(const detail::SensorConfig & sensor, si
     RCLCPP_INFO(
       this->get_logger(), "Failed to register CAN targetlist for sensor umrra4_can_v1_6_0");
   }
+  if (
+    sensor.model == "umrr9d_can_v2_0_0" &&
+    com::types::ERROR_CODE_OK !=
+    data_umrr9d_v2_0_0->RegisterComTargetBaseListReceiveCallback(
+      sensor.id, std::bind(
+        &SmartmicroRadarNode::CAN_targetlist_callback_umrr9d_v2_0_0, this, sensor_idx,
+        std::placeholders::_1, std::placeholders::_2)))
+  {
+    RCLCPP_INFO(
+      this->get_logger(), "Failed to register CAN targetlist for sensor umrr9d_can_v2_0_0");
+  }
+  if (
+    sensor.model == "umrr9f_can_v4_0_0" &&
+    com::types::ERROR_CODE_OK !=
+    data_umrr9f_v4_0_0->RegisterComTargetBaseListReceiveCallback(
+      sensor.id, std::bind(
+        &SmartmicroRadarNode::CAN_targetlist_callback_umrr9f_v4_0_0, this, sensor_idx,
+        std::placeholders::_1, std::placeholders::_2)))
+  {
+    RCLCPP_INFO(
+      this->get_logger(), "Failed to register CAN targetlist for sensor umrr9f_can_v4_0_0");
+  }
+  if (
+    sensor.model == "umrra4_can_v2_0_0" &&
+    com::types::ERROR_CODE_OK !=
+    data_umrra4_v2_0_0->RegisterComTargetBaseListReceiveCallback(
+      sensor.id, std::bind(
+        &SmartmicroRadarNode::CAN_targetlist_callback_umrra4_v2_0_0, this, sensor_idx,
+        std::placeholders::_1, std::placeholders::_2)))
+  {
+    RCLCPP_INFO(
+      this->get_logger(), "Failed to register CAN targetlist for sensor umrra4_can_v2_0_0");
+  }
 }
 
 void SmartmicroRadarNode::on_shutdown_callback()
@@ -1417,11 +1564,11 @@ void SmartmicroRadarNode::set_radar_mode(
   auto section_name = request->section_name;
   if (
     section_name != "auto_interface_0dim" && section_name != "auto_interface_rrm" &&
-    section_name != "Parameter")
+    section_name != "Parameter" && section_name != "Parameter_Time_Slot_Configuration")
   {
     result->res =
       "Error: Invalid section name specified! Must be 'auto_interface_0dim', "
-      "'auto_interface_rrm', or 'Parameter'.";
+      "'auto_interface_rrm', 'Parameter' or 'Parameter_Time_Slot_Configuration'.";
     return;
   }
 
@@ -1431,6 +1578,10 @@ void SmartmicroRadarNode::set_radar_mode(
     request->params.size() != request->value_types.size())
   {
     result->res = "Error: param, values and value_types arrays must have same length";
+    return;
+  }
+  if (!request->dim_indices.empty() && request->dim_indices.size() != request->params.size()) {
+    result->res = "Error: dim_indices must be empty or have the same length as params";
     return;
   }
 
@@ -1450,13 +1601,14 @@ void SmartmicroRadarNode::set_radar_mode(
     const auto & param = request->params[i];
     const auto & value = request->values[i];
     const auto & value_type = request->value_types[i];
+    const uint16_t dim_idx = request->dim_indices.empty() ? 0 : request->dim_indices[i];
     bool request_added = false;
     try {
       switch (value_type) {
         case 0: {
             float float_value = std::stof(value);
             auto radar_mode_float =
-              std::make_shared<SetParamRequest<float>>(section_name, param, float_value);
+              std::make_shared<SetParamRequest<float>>(section_name, param, float_value, dim_idx, 0);
             request_added = batch->AddRequest(radar_mode_float);
             break;
           }
@@ -1467,7 +1619,7 @@ void SmartmicroRadarNode::set_radar_mode(
             }
             uint32_t u32_value = static_cast<uint32_t>(std::stoul(value));
             auto radar_mode_u32 =
-              std::make_shared<SetParamRequest<uint32_t>>(section_name, param, u32_value);
+              std::make_shared<SetParamRequest<uint32_t>>(section_name, param, u32_value, dim_idx, 0);
             request_added = batch->AddRequest(radar_mode_u32);
             break;
           }
@@ -1483,7 +1635,7 @@ void SmartmicroRadarNode::set_radar_mode(
             }
             uint16_t u16_value = static_cast<uint16_t>(temp);
             auto radar_mode_u16 =
-              std::make_shared<SetParamRequest<uint16_t>>(section_name, param, u16_value);
+              std::make_shared<SetParamRequest<uint16_t>>(section_name, param, u16_value, dim_idx, 0);
             request_added = batch->AddRequest(radar_mode_u16);
             break;
           }
@@ -1499,7 +1651,7 @@ void SmartmicroRadarNode::set_radar_mode(
             }
             uint8_t u8_value = static_cast<uint8_t>(temp);
             auto radar_mode_u8 =
-              std::make_shared<SetParamRequest<uint8_t>>(section_name, param, u8_value);
+              std::make_shared<SetParamRequest<uint8_t>>(section_name, param, u8_value, dim_idx, 0);
             request_added = batch->AddRequest(radar_mode_u8);
             break;
           }
@@ -1534,65 +1686,6 @@ void SmartmicroRadarNode::set_radar_mode(
   }
   result->res = "Success: Request sent successfully. Check main terminal for sensor response!";
   RCLCPP_INFO(this->get_logger(), "Service call result: %s", result->res.c_str());
-}
-
-void SmartmicroRadarNode::ip_address(
-  const std::shared_ptr<umrr_ros2_msgs::srv::SetIp::Request> request,
-  std::shared_ptr<umrr_ros2_msgs::srv::SetIp::Response> result)
-{
-  std::shared_ptr<InstructionServiceIface> inst{m_services->GetInstructionService()};
-  bool check_flag = false;
-  client_id = request->sensor_id;
-  for (auto & sensor : m_sensors) {
-    if (client_id == sensor.id) {
-      check_flag = true;
-      break;
-    }
-  }
-  if (!check_flag) {
-    result->res_ip = "Sensor ID entered is not listed in the param file! ";
-    return;
-  }
-
-  std::shared_ptr<InstructionBatch> batch;
-  if (!inst->AllocateInstructionBatch(client_id, batch)) {
-    result->res_ip = "Failed to allocate instruction! ";
-    return;
-  }
-
-  std::shared_ptr<SetParamRequest<uint32_t>> ip_address =
-    std::make_shared<SetParamRequest<uint32_t>>(
-    "auto_interface_0dim", "ip_source_address", request->value_ip);
-
-  std::shared_ptr<CmdRequest> cmd =
-    std::make_shared<CmdRequest>("auto_interface_command", "comp_eeprom_ctrl_save_param_sec", 2010);
-
-  if (!batch->AddRequest(ip_address)) {
-    result->res_ip = "Failed to add instruction! ";
-    return;
-  }
-  if (!batch->AddRequest(cmd)) {
-    result->res_ip = "Failed to add instruction! ";
-    return;
-  }
-  // send instruction batch to the device
-  if (
-    com::types::ERROR_CODE_OK !=
-    inst->SendInstructionBatch(
-      batch, std::bind(
-        &SmartmicroRadarNode::sensor_response_ip, this, client_id, std::placeholders::_2)))
-  {
-    result->res_ip = "Service not conducted";
-    return;
-  } else {
-    RCLCPP_INFO(
-      this->get_logger(),
-      "Radar must be restarted and the parameters in the param file "
-      "must be updated !!.");
-    result->res_ip =
-      "Success: IP change executed successfully. Radar must be restarted "
-      "and the parameters in the param file must be updated";
-  }
 }
 
 void SmartmicroRadarNode::radar_command(
@@ -1676,11 +1769,11 @@ void SmartmicroRadarNode::get_radar_status(
   auto section_name = request->section_name;
   if (
     section_name != "auto_interface" && section_name != "auto_interface_rrm" &&
-    section_name != "Status")
+    section_name != "Status" && section_name != "sensor_serial_info")
   {
     result->res =
-      "Error: Invalid section name specified! Must be 'auto_interface', 'auto_interface_rrm', or "
-      "'Status'.";
+      "Error: Invalid section name specified! Must be 'auto_interface', 'auto_interface_rrm', "
+      "'Status' or 'sensor_serial_info'.";
     return;
   }
 
@@ -1776,17 +1869,21 @@ void SmartmicroRadarNode::get_radar_mode(
   auto section_name = request->section_name;
   if (
     section_name != "auto_interface_0dim" && section_name != "auto_interface_rrm" &&
-    section_name != "Parameter")
+    section_name != "Parameter" && section_name != "Parameter_Time_Slot_Configuration")
   {
     result->res =
       "Error: Invalid section name specified! Must be 'auto_interface_0dim', 'auto_interface_rrm', "
-      "or 'Parameter'.";
+      "'Parameter' or 'Parameter_Time_Slot_Configuration'.";
     return;
   }
 
   // Check arrays have same length
   if (request->params.size() != request->param_types.size()) {
     result->res = "Error: param and value_types arrays must have same length";
+    return;
+  }
+  if (!request->dim_indices.empty() && request->dim_indices.size() != request->params.size()) {
+    result->res = "Error: dim_indices must be empty or have the same length as params";
     return;
   }
 
@@ -1805,26 +1902,27 @@ void SmartmicroRadarNode::get_radar_mode(
   for (size_t i = 0; i < request->params.size(); i++) {
     const auto & param = request->params[i];
     const auto & param_type = request->param_types[i];
+    const uint16_t dim_idx = request->dim_indices.empty() ? 0 : request->dim_indices[i];
     bool request_added = false;
 
     switch (param_type) {
       case 0: {
-          auto radar_param_float = std::make_shared<GetParamRequest<float>>(section_name, param);
+          auto radar_param_float = std::make_shared<GetParamRequest<float>>(section_name, param, dim_idx, 0);
           request_added = batch->AddRequest(radar_param_float);
           break;
         }
       case 1: {
-          auto radar_param_u32 = std::make_shared<GetParamRequest<uint32_t>>(section_name, param);
+          auto radar_param_u32 = std::make_shared<GetParamRequest<uint32_t>>(section_name, param, dim_idx, 0);
           request_added = batch->AddRequest(radar_param_u32);
           break;
         }
       case 2: {
-          auto radar_param_u16 = std::make_shared<GetParamRequest<uint16_t>>(section_name, param);
+          auto radar_param_u16 = std::make_shared<GetParamRequest<uint16_t>>(section_name, param, dim_idx, 0);
           request_added = batch->AddRequest(radar_param_u16);
           break;
         }
       case 3: {
-          auto radar_param_u8 = std::make_shared<GetParamRequest<uint8_t>>(section_name, param);
+          auto radar_param_u8 = std::make_shared<GetParamRequest<uint8_t>>(section_name, param, dim_idx, 0);
           request_added = batch->AddRequest(radar_param_u8);
           break;
         }
@@ -1858,7 +1956,7 @@ void SmartmicroRadarNode::mode_response(
   const std::shared_ptr<com::master::ResponseBatch> & response,
   const std::vector<std::string> & instruction_names, const std::string & section_name)
 {
-  for (const auto & instruction_name : instruction_names) {
+  for (const auto & instruction_name : unique_names(instruction_names)) {
     std::vector<std::shared_ptr<Response<uint8_t>>> resp_u8;
     std::vector<std::shared_ptr<Response<uint16_t>>> resp_u16;
     std::vector<std::shared_ptr<Response<uint32_t>>> resp_u32;
@@ -1872,9 +1970,11 @@ void SmartmicroRadarNode::mode_response(
           this->get_logger(),
           "Response details:\n"
           "   Instruction: %s\n"
+          "   Index: %u\n"
           "   Response type: %u\n"
           "   Value: %u\n",
-          resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
+          resp->GetInstructionName().c_str(), static_cast<unsigned>(resp->GetFirstDimIdx()),
+          resp->GetResponseType(), resp->GetValue());
       }
     }
 
@@ -1885,9 +1985,11 @@ void SmartmicroRadarNode::mode_response(
           this->get_logger(),
           "Response details:\n"
           "   Instruction: %s\n"
+          "   Index: %u\n"
           "   Response type: %u\n"
           "   Value: %u\n",
-          resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
+          resp->GetInstructionName().c_str(), static_cast<unsigned>(resp->GetFirstDimIdx()),
+          resp->GetResponseType(), resp->GetValue());
       }
     }
 
@@ -1898,9 +2000,11 @@ void SmartmicroRadarNode::mode_response(
           this->get_logger(),
           "Response details:\n"
           "   Instruction: %s\n"
+          "   Index: %u\n"
           "   Response type: %u\n"
           "   Value: %u\n",
-          resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
+          resp->GetInstructionName().c_str(), static_cast<unsigned>(resp->GetFirstDimIdx()),
+          resp->GetResponseType(), resp->GetValue());
       }
     }
 
@@ -1911,32 +2015,16 @@ void SmartmicroRadarNode::mode_response(
           this->get_logger(),
           "Response details:\n"
           "   Instruction: %s\n"
+          "   Index: %u\n"
           "   Response type: %u\n"
           "   Value: %f\n",
-          resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
+          resp->GetInstructionName().c_str(), static_cast<unsigned>(resp->GetFirstDimIdx()),
+          resp->GetResponseType(), resp->GetValue());
       }
     }
 
     if (!response_found) {
       RCLCPP_WARN(this->get_logger(), "No response received!");
-    }
-  }
-}
-
-void SmartmicroRadarNode::sensor_response_ip(
-  const com::types::ClientId client_id,
-  const std::shared_ptr<com::master::ResponseBatch> & response)
-{
-  std::vector<std::shared_ptr<Response<uint32_t>>> resp_ip;
-  if (response->GetResponse<uint32_t>("auto_interface_0dim", "ip_source_address", resp_ip)) {
-    for (auto & resp : resp_ip) {
-      RCLCPP_INFO(
-        this->get_logger(),
-        "Response details:\n"
-        "   Instruction: %s\n"
-        "   Response type: %u\n"
-        "   Value: %u\n",
-        resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
     }
   }
 }
@@ -2035,7 +2123,7 @@ void SmartmicroRadarNode::param_response(
   const std::shared_ptr<com::master::ResponseBatch> & response,
   const std::vector<std::string> & statuses, const std::string & section_name)
 {
-  for (const auto & instruction_name : statuses) {
+  for (const auto & instruction_name : unique_names(statuses)) {
     std::vector<std::shared_ptr<Response<uint16_t>>> resp_u16;
     std::vector<std::shared_ptr<Response<uint32_t>>> resp_u32;
     std::vector<std::shared_ptr<Response<uint8_t>>> resp_u8;
@@ -2049,9 +2137,11 @@ void SmartmicroRadarNode::param_response(
           this->get_logger(),
           "Response details:\n"
           "   Instruction: %s\n"
+          "   Index: %u\n"
           "   Response type: %u\n"
           "   Value: %u\n",
-          resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
+          resp->GetInstructionName().c_str(), static_cast<unsigned>(resp->GetFirstDimIdx()),
+          resp->GetResponseType(), resp->GetValue());
       }
     }
 
@@ -2062,9 +2152,11 @@ void SmartmicroRadarNode::param_response(
           this->get_logger(),
           "Response details:\n"
           "   Instruction: %s\n"
+          "   Index: %u\n"
           "   Response type: %u\n"
           "   Value: %u\n",
-          resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
+          resp->GetInstructionName().c_str(), static_cast<unsigned>(resp->GetFirstDimIdx()),
+          resp->GetResponseType(), resp->GetValue());
       }
     }
 
@@ -2075,9 +2167,11 @@ void SmartmicroRadarNode::param_response(
           this->get_logger(),
           "Response details:\n"
           "   Instruction: %s\n"
+          "   Index: %u\n"
           "   Response type: %u\n"
           "   Value: %u\n",
-          resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
+          resp->GetInstructionName().c_str(), static_cast<unsigned>(resp->GetFirstDimIdx()),
+          resp->GetResponseType(), resp->GetValue());
       }
     }
 
@@ -2088,9 +2182,11 @@ void SmartmicroRadarNode::param_response(
           this->get_logger(),
           "Response details:\n"
           "   Instruction: %s\n"
+          "   Index: %u\n"
           "   Response type: %u\n"
           "   Value: %f\n",
-          resp->GetInstructionName().c_str(), resp->GetResponseType(), resp->GetValue());
+          resp->GetInstructionName().c_str(), static_cast<unsigned>(resp->GetFirstDimIdx()),
+          resp->GetResponseType(), resp->GetValue());
       }
     }
 
@@ -3671,6 +3767,133 @@ void SmartmicroRadarNode::faultreport_callback_umrr9f_v3_2_0(
   }
 }
 
+void SmartmicroRadarNode::targetlist_callback_umrr9f_v4_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<com::master::umrr9f_t169_automotive_v4_0_0::comtargetlist::ComTargetList> &
+  targetlist_port_umrr9f_v4_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "Targetlist for umrr9f_v4_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrr9f_t169_automotive_v4_0_0::comtargetlist::PortHeader>
+    port_header;
+    port_header = targetlist_port_umrr9f_v4_0_0->GetPortHeader();
+    std::shared_ptr<com::master::umrr9f_t169_automotive_v4_0_0::comtargetlist::TargetListHeader>
+    target_header;
+    target_header = targetlist_port_umrr9f_v4_0_0->GetTargetListHeader();
+    sensor_msgs::msg::PointCloud2 msg;
+    umrr_ros2_msgs::msg::PortTargetHeader header;
+    RadarCloudModifier modifier{msg, m_sensors[sensor_idx].frame_id};
+
+    fill_ros_header_stamp(
+      msg,
+      header,
+      port_header->GetTimestamp(),
+      sensor_idx
+    );
+
+    header.port_identifier = port_header->GetPortIdentifier();
+    header.port_ver_major = port_header->GetPortVersionMajor();
+    header.port_ver_minor = port_header->GetPortVersionMinor();
+    header.port_size = port_header->GetPortSize();
+    header.body_endianness = port_header->GetBodyEndianness();
+    header.port_index = port_header->GetPortIndex();
+    header.header_ver_major = port_header->GetHeaderVersionMajor();
+    header.header_ver_minor = port_header->GetHeaderVersionMinor();
+
+    header.cycle_time = target_header->GetCycleTime();
+    header.number_of_targets = target_header->GetNumberOfTargets();
+    header.acquisition_tx_ant_idx = target_header->GetAcquisitionTxAntIdx();
+    header.acquisition_sweep_idx = target_header->GetAcquisitionSweepIdx();
+    header.acquisition_cf_idx = target_header->GetAcquisitionCfIdx();
+    header.prf = target_header->GetPrf();
+    header.umambiguous_speed = target_header->GetUmambiguousSpeed();
+    header.acquisition_start = target_header->GetAcquisitionStart();
+    header.acquisition_time_stamp_base = target_header->GetAcquisitionTimestampBase();
+
+    for (const auto & target : targetlist_port_umrr9f_v4_0_0->GetTargetList()) {
+      const auto range = target->GetRange();
+      const auto elevation_angle = target->GetElevationAngle();
+      const auto range_2d = range * std::cos(elevation_angle);
+      const auto azimuth_angle = target->GetAzimuthAngle();
+      const auto snr = target->GetPower() - target->GetNoise();
+      modifier.push_back(
+        {range_2d * std::cos(azimuth_angle), range_2d * std::sin(azimuth_angle),
+          range * std::sin(elevation_angle), target->GetSpeedRadial(), target->GetPower(),
+          target->GetRcs(), target->GetNoise(), snr, azimuth_angle, elevation_angle, range,
+          target->GetVarianceRange(), target->GetVarianceSpeed(),
+          target->GetVarianceAzimuthAngle(), target->GetVarianceElevationAngle(),
+          target->GetFalseAlarmProbability(), target->GetFlags(), target->GetPeakIdx()});
+    }
+    m_publishers[sensor_idx]->publish(msg);
+    m_publishers_port_target_header[sensor_idx]->publish(header);
+  }
+}
+
+void SmartmicroRadarNode::faultreport_callback_umrr9f_v4_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<
+    com::master::umrr9f_t169_automotive_v4_0_0::faultreports::FaultReports> &
+  fault_report_umrr9f_v4_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "Faultreport for umrr9f_v4_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrr9f_t169_automotive_v4_0_0::faultreports::PortHeader>
+    port_header;
+    std::shared_ptr<com::master::umrr9f_t169_automotive_v4_0_0::faultreports::FaultReportHeader>
+    fault_header;
+    port_header = fault_report_umrr9f_v4_0_0->GetPortHeader();
+    fault_header = fault_report_umrr9f_v4_0_0->GetFaultReportHeader();
+    umrr_ros2_msgs::msg::PortFaultReportsMsg msg;
+
+    fill_ros_header_stamp(
+      msg,
+      port_header->GetTimestamp(),
+      sensor_idx
+    );
+
+    msg.fault_report_header.port_identifier = port_header->GetPortIdentifier();
+    msg.fault_report_header.port_ver_major = port_header->GetPortVersionMajor();
+    msg.fault_report_header.port_ver_minor = port_header->GetPortVersionMinor();
+    msg.fault_report_header.port_size = port_header->GetPortSize();
+    msg.fault_report_header.body_endianness = port_header->GetBodyEndianness();
+    msg.fault_report_header.port_index = port_header->GetPortIndex();
+    msg.fault_report_header.header_ver_major = port_header->GetHeaderVersionMajor();
+    msg.fault_report_header.header_ver_minor = port_header->GetHeaderVersionMinor();
+
+    msg.fault_report_header.num_max_reports = fault_header->GetNumMaxReports();
+    msg.fault_report_header.num_valid_reports = fault_header->GetNumValidReports();
+    msg.fault_report_header.faults_time_line = fault_header->GetFaultsTimeline();
+
+    const auto & fault_list = fault_report_umrr9f_v4_0_0->GetFaultReportList();
+
+    msg.reports.reserve(fault_list.size());
+
+    for (const auto & fault : fault_list) {
+      if (!fault) {
+        continue;
+      }
+
+      umrr_ros2_msgs::msg::PortFaultReport report_msg;
+
+      report_msg.module_id = fault->GetModuleId();
+      report_msg.fault_group = fault->GetFaultGroup();
+      report_msg.fault_code = fault->GetFaultCode();
+      report_msg.fault_errno = fault->GetFaultErrno();
+      report_msg.fault_time_stamp = fault->GetFaultTimestamp();
+      report_msg.cycle_count = fault->GetCycleCount();
+      report_msg.instance_id = fault->GetInstanceId();
+      report_msg.criticality = fault->GetCriticality();
+      report_msg.occurence_count = fault->GetOccurrenceCount();
+
+      msg.reports.push_back(report_msg);
+    }
+
+    m_publishers_fault_report_msg[sensor_idx]->publish(msg);
+  }
+}
+
 void SmartmicroRadarNode::targetlist_callback_umrr9d_v1_0_3(
   const std::uint32_t sensor_idx,
   const std::shared_ptr<com::master::umrr9d_t152_automotive_v1_0_3::comtargetlist::ComTargetList> &
@@ -4048,6 +4271,133 @@ void SmartmicroRadarNode::faultreport_callback_umrr9d_v1_7_0(
   }
 }
 
+void SmartmicroRadarNode::targetlist_callback_umrr9d_v2_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<com::master::umrr9d_t152_automotive_v2_0_0::comtargetlist::ComTargetList> &
+  targetlist_port_umrr9d_v2_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "Targetlist for umrr9d_v2_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrr9d_t152_automotive_v2_0_0::comtargetlist::PortHeader>
+    port_header;
+    port_header = targetlist_port_umrr9d_v2_0_0->GetPortHeader();
+    std::shared_ptr<com::master::umrr9d_t152_automotive_v2_0_0::comtargetlist::TargetListHeader>
+    target_header;
+    target_header = targetlist_port_umrr9d_v2_0_0->GetTargetListHeader();
+    sensor_msgs::msg::PointCloud2 msg;
+    umrr_ros2_msgs::msg::PortTargetHeader header;
+    RadarCloudModifier modifier{msg, m_sensors[sensor_idx].frame_id};
+
+    fill_ros_header_stamp(
+      msg,
+      header,
+      port_header->GetTimestamp(),
+      sensor_idx
+    );
+
+    header.port_identifier = port_header->GetPortIdentifier();
+    header.port_ver_major = port_header->GetPortVersionMajor();
+    header.port_ver_minor = port_header->GetPortVersionMinor();
+    header.port_size = port_header->GetPortSize();
+    header.body_endianness = port_header->GetBodyEndianness();
+    header.port_index = port_header->GetPortIndex();
+    header.header_ver_major = port_header->GetHeaderVersionMajor();
+    header.header_ver_minor = port_header->GetHeaderVersionMinor();
+
+    header.cycle_time = target_header->GetCycleTime();
+    header.number_of_targets = target_header->GetNumberOfTargets();
+    header.acquisition_tx_ant_idx = target_header->GetAcquisitionTxAntIdx();
+    header.acquisition_sweep_idx = target_header->GetAcquisitionSweepIdx();
+    header.acquisition_cf_idx = target_header->GetAcquisitionCfIdx();
+    header.prf = target_header->GetPrf();
+    header.umambiguous_speed = target_header->GetUmambiguousSpeed();
+    header.acquisition_start = target_header->GetAcquisitionStart();
+    header.acquisition_time_stamp_base = target_header->GetAcquisitionTimestampBase();
+
+    for (const auto & target : targetlist_port_umrr9d_v2_0_0->GetTargetList()) {
+      const auto range = target->GetRange();
+      const auto elevation_angle = target->GetElevationAngle();
+      const auto range_2d = range * std::cos(elevation_angle);
+      const auto azimuth_angle = target->GetAzimuthAngle();
+      const auto snr = target->GetPower() - target->GetNoise();
+      modifier.push_back(
+        {range_2d * std::cos(azimuth_angle), range_2d * std::sin(azimuth_angle),
+          range * std::sin(elevation_angle), target->GetSpeedRadial(), target->GetPower(),
+          target->GetRcs(), target->GetNoise(), snr, azimuth_angle, elevation_angle, range,
+          target->GetVarianceRange(), target->GetVarianceSpeed(),
+          target->GetVarianceAzimuthAngle(), target->GetVarianceElevationAngle(),
+          target->GetFalseAlarmProbability(), target->GetFlags(), target->GetPeakIdx()});
+    }
+
+    m_publishers[sensor_idx]->publish(msg);
+    m_publishers_port_target_header[sensor_idx]->publish(header);
+  }
+}
+
+void SmartmicroRadarNode::faultreport_callback_umrr9d_v2_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<
+    com::master::umrr9d_t152_automotive_v2_0_0::faultreports::FaultReports> &
+  fault_report_umrr9d_v2_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "Faultreport for umrr9d_v2_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrr9d_t152_automotive_v2_0_0::faultreports::PortHeader>
+    port_header;
+    std::shared_ptr<com::master::umrr9d_t152_automotive_v2_0_0::faultreports::FaultReportHeader>
+    fault_header;
+    port_header = fault_report_umrr9d_v2_0_0->GetPortHeader();
+    fault_header = fault_report_umrr9d_v2_0_0->GetFaultReportHeader();
+    umrr_ros2_msgs::msg::PortFaultReportsMsg msg;
+
+    fill_ros_header_stamp(
+      msg,
+      port_header->GetTimestamp(),
+      sensor_idx
+    );
+
+    msg.fault_report_header.port_identifier = port_header->GetPortIdentifier();
+    msg.fault_report_header.port_ver_major = port_header->GetPortVersionMajor();
+    msg.fault_report_header.port_ver_minor = port_header->GetPortVersionMinor();
+    msg.fault_report_header.port_size = port_header->GetPortSize();
+    msg.fault_report_header.body_endianness = port_header->GetBodyEndianness();
+    msg.fault_report_header.port_index = port_header->GetPortIndex();
+    msg.fault_report_header.header_ver_major = port_header->GetHeaderVersionMajor();
+    msg.fault_report_header.header_ver_minor = port_header->GetHeaderVersionMinor();
+    msg.fault_report_header.num_max_reports = fault_header->GetNumMaxReports();
+    msg.fault_report_header.num_valid_reports = fault_header->GetNumValidReports();
+    msg.fault_report_header.faults_time_line = fault_header->GetFaultsTimeline();
+
+    const auto & fault_list = fault_report_umrr9d_v2_0_0->GetFaultReportList();
+
+    msg.reports.reserve(fault_list.size());
+
+    for (const auto & fault : fault_list) {
+      if (!fault) {
+        continue;
+      }
+
+      umrr_ros2_msgs::msg::PortFaultReport report_msg;
+
+      report_msg.module_id = fault->GetModuleId();
+      report_msg.fault_group = fault->GetFaultGroup();
+      report_msg.fault_code = fault->GetFaultCode();
+      report_msg.fault_errno = fault->GetFaultErrno();
+      report_msg.fault_time_stamp = fault->GetFaultTimestamp();
+      report_msg.cycle_count = fault->GetCycleCount();
+      report_msg.instance_id = fault->GetInstanceId();
+      report_msg.criticality = fault->GetCriticality();
+      report_msg.occurence_count = fault->GetOccurrenceCount();
+
+      msg.reports.push_back(report_msg);
+    }
+
+    m_publishers_fault_report_msg[sensor_idx]->publish(msg);
+  }
+}
+
 void SmartmicroRadarNode::targetlist_callback_umrra4_v1_0_1(
   const std::uint32_t sensor_idx,
   const std::shared_ptr<com::master::umrra4_automotive_v1_0_1::comtargetlist::ComTargetList> &
@@ -4357,6 +4707,132 @@ void SmartmicroRadarNode::faultreport_callback_umrra4_v1_6_0(
   }
 }
 
+void SmartmicroRadarNode::targetlist_callback_umrra4_v2_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<com::master::umrra4_automotive_v2_0_0::comtargetlist::ComTargetList> &
+  targetlist_port_umrra4_v2_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "Targetlist for umrra4_v2_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrra4_automotive_v2_0_0::comtargetlist::PortHeader>
+    port_header;
+    port_header = targetlist_port_umrra4_v2_0_0->GetPortHeader();
+    std::shared_ptr<com::master::umrra4_automotive_v2_0_0::comtargetlist::TargetListHeader>
+    target_header;
+    target_header = targetlist_port_umrra4_v2_0_0->GetTargetListHeader();
+    sensor_msgs::msg::PointCloud2 msg;
+    umrr_ros2_msgs::msg::PortTargetHeader header;
+    RadarCloudModifier modifier{msg, m_sensors[sensor_idx].frame_id};
+
+    fill_ros_header_stamp(
+      msg,
+      header,
+      port_header->GetTimestamp(),
+      sensor_idx
+    );
+
+    header.port_identifier = port_header->GetPortIdentifier();
+    header.port_ver_major = port_header->GetPortVersionMajor();
+    header.port_ver_minor = port_header->GetPortVersionMinor();
+    header.port_size = port_header->GetPortSize();
+    header.body_endianness = port_header->GetBodyEndianness();
+    header.port_index = port_header->GetPortIndex();
+    header.header_ver_major = port_header->GetHeaderVersionMajor();
+    header.header_ver_minor = port_header->GetHeaderVersionMinor();
+
+    header.cycle_time = target_header->GetCycleTime();
+    header.number_of_targets = target_header->GetNumberOfTargets();
+    header.acquisition_tx_ant_idx = target_header->GetAcquisitionTxAntIdx();
+    header.acquisition_sweep_idx = target_header->GetAcquisitionSweepIdx();
+    header.acquisition_cf_idx = target_header->GetAcquisitionCfIdx();
+    header.prf = target_header->GetPrf();
+    header.umambiguous_speed = target_header->GetUmambiguousSpeed();
+    header.acquisition_start = target_header->GetAcquisitionStart();
+    header.acquisition_time_stamp_base = target_header->GetAcquisitionTimestampBase();
+
+    for (const auto & target : targetlist_port_umrra4_v2_0_0->GetTargetList()) {
+      const auto range = target->GetRange();
+      const auto elevation_angle = target->GetElevationAngle();
+      const auto range_2d = range * std::cos(elevation_angle);
+      const auto azimuth_angle = target->GetAzimuthAngle();
+      const auto snr = target->GetPower() - target->GetNoise();
+      modifier.push_back(
+        {range_2d * std::cos(azimuth_angle), range_2d * std::sin(azimuth_angle),
+          range * std::sin(elevation_angle), target->GetSpeedRadial(), target->GetPower(),
+          target->GetRcs(), target->GetNoise(), snr, azimuth_angle, elevation_angle, range,
+          target->GetVarianceRange(), target->GetVarianceSpeed(),
+          target->GetVarianceAzimuthAngle(), target->GetVarianceElevationAngle(),
+          target->GetFalseAlarmProbability(), target->GetFlags(), target->GetPeakIdx()});
+    }
+    m_publishers[sensor_idx]->publish(msg);
+    m_publishers_port_target_header[sensor_idx]->publish(header);
+  }
+}
+
+void SmartmicroRadarNode::faultreport_callback_umrra4_v2_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<
+    com::master::umrra4_automotive_v2_0_0::faultreports::FaultReports> &
+  fault_report_umrra4_v2_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "Faultreport for umrra4_v2_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrra4_automotive_v2_0_0::faultreports::PortHeader> port_header;
+    std::shared_ptr<com::master::umrra4_automotive_v2_0_0::faultreports::FaultReportHeader>
+    fault_header;
+    port_header = fault_report_umrra4_v2_0_0->GetPortHeader();
+    fault_header = fault_report_umrra4_v2_0_0->GetFaultReportHeader();
+    umrr_ros2_msgs::msg::PortFaultReportsMsg msg;
+
+    fill_ros_header_stamp(
+      msg,
+      port_header->GetTimestamp(),
+      sensor_idx
+    );
+
+    msg.fault_report_header.port_identifier = port_header->GetPortIdentifier();
+    msg.fault_report_header.port_ver_major = port_header->GetPortVersionMajor();
+    msg.fault_report_header.port_ver_minor = port_header->GetPortVersionMinor();
+    msg.fault_report_header.port_size = port_header->GetPortSize();
+    msg.fault_report_header.body_endianness = port_header->GetBodyEndianness();
+    msg.fault_report_header.port_index = port_header->GetPortIndex();
+    msg.fault_report_header.header_ver_major = port_header->GetHeaderVersionMajor();
+    msg.fault_report_header.header_ver_minor = port_header->GetHeaderVersionMinor();
+
+    msg.fault_report_header.num_max_reports = fault_header->GetNumMaxReports();
+    msg.fault_report_header.num_valid_reports = fault_header->GetNumValidReports();
+    msg.fault_report_header.faults_time_line = fault_header->GetFaultsTimeline();
+
+    const auto & fault_list = fault_report_umrra4_v2_0_0->GetFaultReportList();
+
+    msg.reports.reserve(fault_list.size());
+
+    for (const auto & fault : fault_list) {
+      if (!fault) {
+        continue;
+      }
+
+      umrr_ros2_msgs::msg::PortFaultReport report_msg;
+
+      report_msg.module_id = fault->GetModuleId();
+      report_msg.fault_group = fault->GetFaultGroup();
+      report_msg.fault_code = fault->GetFaultCode();
+      report_msg.fault_errno = fault->GetFaultErrno();
+      report_msg.fault_time_stamp = fault->GetFaultTimestamp();
+      report_msg.cycle_count = fault->GetCycleCount();
+      report_msg.instance_id = fault->GetInstanceId();
+      report_msg.criticality = fault->GetCriticality();
+      report_msg.occurence_count = fault->GetOccurrenceCount();
+
+      msg.reports.push_back(report_msg);
+    }
+
+    m_publishers_fault_report_msg[sensor_idx]->publish(msg);
+  }
+}
+
 void SmartmicroRadarNode::targetlist_callback_umrra1_v1_0_0(
   const std::uint32_t sensor_idx,
   const std::shared_ptr<
@@ -4590,6 +5066,69 @@ void SmartmicroRadarNode::targetlist_callback_umrra1_v3_0_0(
     header.umambiguous_speed = target_header->GetUmambiguousSpeed();
     header.acquisition_start = target_header->GetAcquisitionStart();
     for (const auto & target : targetlist_port_umrra1_v3_0_0->GetTargetList()) {
+      const auto range = target->GetRange();
+      const auto elevation_angle = target->GetElevationAngle();
+      const auto range_2d = range * std::cos(elevation_angle);
+      const auto azimuth_angle = target->GetAzimuthAngle();
+      const auto snr = target->GetPower() - target->GetNoise();
+      modifier.push_back(
+        {range_2d * std::cos(azimuth_angle), range_2d * std::sin(azimuth_angle),
+          range * std::sin(elevation_angle), target->GetSpeedRadial(), target->GetPower(),
+          target->GetRcs(), target->GetNoise(), snr, azimuth_angle, elevation_angle, range,
+          target->GetVarianceRange(), target->GetVarianceSpeed(),
+          target->GetVarianceAzimuthAngle(), target->GetVarianceElevationAngle(),
+          target->GetFalseAlarmProbability(), target->GetFlags(), target->GetPeakIdx()});
+    }
+
+    m_publishers[sensor_idx]->publish(msg);
+    m_publishers_port_target_header[sensor_idx]->publish(header);
+  }
+}
+
+void SmartmicroRadarNode::targetlist_callback_umrrc1_v1_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<
+    com::master::umrrc1_t193_automotive_v1_0_0::comtargetlist::ComTargetList> &
+  targetlist_port_umrrc1_v1_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "Targetlist for umrrc1_v1_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrrc1_t193_automotive_v1_0_0::comtargetlist::PortHeader>
+    port_header;
+    port_header = targetlist_port_umrrc1_v1_0_0->GetPortHeader();
+    std::shared_ptr<com::master::umrrc1_t193_automotive_v1_0_0::comtargetlist::TargetListHeader>
+    target_header;
+    target_header = targetlist_port_umrrc1_v1_0_0->GetTargetListHeader();
+    sensor_msgs::msg::PointCloud2 msg;
+    umrr_ros2_msgs::msg::PortTargetHeader header;
+    RadarCloudModifier modifier{msg, m_sensors[sensor_idx].frame_id};
+
+    fill_ros_header_stamp(
+      msg,
+      header,
+      port_header->GetTimestamp(),
+      sensor_idx
+    );
+
+    header.cycle_time = target_header->GetCycleTime();
+    header.port_identifier = port_header->GetPortIdentifier();
+    header.port_ver_major = port_header->GetPortVersionMajor();
+    header.port_ver_minor = port_header->GetPortVersionMinor();
+    header.port_size = port_header->GetPortSize();
+    header.body_endianness = port_header->GetBodyEndianness();
+    header.port_index = port_header->GetPortIndex();
+    header.header_ver_major = port_header->GetHeaderVersionMajor();
+    header.header_ver_minor = port_header->GetHeaderVersionMinor();
+
+    header.number_of_targets = target_header->GetNumberOfTargets();
+    header.acquisition_tx_ant_idx = target_header->GetAcquisitionTxAntIdx();
+    header.acquisition_sweep_idx = target_header->GetAcquisitionSweepIdx();
+    header.acquisition_cf_idx = target_header->GetAcquisitionCfIdx();
+    header.prf = target_header->GetPrf();
+    header.umambiguous_speed = target_header->GetUmambiguousSpeed();
+    header.acquisition_start = target_header->GetAcquisitionStart();
+    for (const auto & target : targetlist_port_umrrc1_v1_0_0->GetTargetList()) {
       const auto range = target->GetRange();
       const auto elevation_angle = target->GetElevationAngle();
       const auto range_2d = range * std::cos(elevation_angle);
@@ -5903,6 +6442,141 @@ void SmartmicroRadarNode::CAN_targetlist_callback_umrra4_v1_6_0(
     header.acquisition_setup = target_header->GetAcquisitionSetup();
     header.cycle_count = target_header->GetCycleCount();
     for (const auto & target : targetlist_can_umrra4_v1_6_0->GetTargetList()) {
+      const auto range = target->GetRange();
+      const auto elevation_angle = target->GetElevationAngle();
+      const auto range_2d = range * std::cos(elevation_angle);
+      const auto azimuth_angle = target->GetAzimuthAngle();
+      const auto snr = target->GetSignalLevel() - target->GetNoise();
+      modifier.push_back(
+        {range_2d * std::cos(azimuth_angle), range_2d * std::sin(azimuth_angle),
+          range * std::sin(elevation_angle), target->GetSpeedRadial(), target->GetSignalLevel(),
+          target->GetRCS(), target->GetNoise(), snr, azimuth_angle, elevation_angle, range,
+          kRadarFloatSentinel, kRadarFloatSentinel, kRadarFloatSentinel, kRadarFloatSentinel,
+          kRadarFloatSentinel, kRadarFlagsSentinel, kRadarPeakIdxSentinel});
+    }
+
+    m_publishers[sensor_idx]->publish(msg);
+    m_publishers_can_target_header[sensor_idx]->publish(header);
+  }
+}
+
+void SmartmicroRadarNode::CAN_targetlist_callback_umrr9d_v2_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<
+    com::master::umrr9d_t152_automotive_v2_0_0::comtargetbaselist::ComTargetBaseList> &
+  targetlist_can_umrr9d_v2_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "CAN Targetlist for umrr9d_v2_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrr9d_t152_automotive_v2_0_0::comtargetbaselist::PortHeader>
+    port_header;
+    port_header = targetlist_can_umrr9d_v2_0_0->GetPortHeader();
+    std::shared_ptr<com::master::umrr9d_t152_automotive_v2_0_0::comtargetbaselist::TargetListHeader>
+    target_header;
+    target_header = targetlist_can_umrr9d_v2_0_0->GetTargetListHeader();
+    sensor_msgs::msg::PointCloud2 msg;
+    umrr_ros2_msgs::msg::CanTargetHeader header;
+    RadarCloudModifier modifier{msg, m_sensors[sensor_idx].frame_id};
+
+    fill_ros_header_stamp(msg, header, port_header->GetTimestamp(), sensor_idx);
+    header.acq_ts_fraction = target_header->GetAcqTimeStampFraction();
+    header.time_stamp = target_header->GetTimeStamp();
+    header.cycle_time = target_header->GetCycleDuration();
+    header.number_of_targets = target_header->GetNumberOfTargets();
+    header.acquisition_setup = target_header->GetAcquisitionSetup();
+    header.cycle_count = target_header->GetCycleCount();
+    for (const auto & target : targetlist_can_umrr9d_v2_0_0->GetTargetList()) {
+      const auto range = target->GetRange();
+      const auto elevation_angle = target->GetElevationAngle();
+      const auto range_2d = range * std::cos(elevation_angle);
+      const auto azimuth_angle = target->GetAzimuthAngle();
+      const auto snr = target->GetSignalLevel() - target->GetNoise();
+      modifier.push_back(
+        {range_2d * std::cos(azimuth_angle), range_2d * std::sin(azimuth_angle),
+          range * std::sin(elevation_angle), target->GetSpeedRadial(), target->GetSignalLevel(),
+          target->GetRCS(), target->GetNoise(), snr, azimuth_angle, elevation_angle, range,
+          kRadarFloatSentinel, kRadarFloatSentinel, kRadarFloatSentinel, kRadarFloatSentinel,
+          kRadarFloatSentinel, kRadarFlagsSentinel, kRadarPeakIdxSentinel});
+    }
+
+    m_publishers[sensor_idx]->publish(msg);
+    m_publishers_can_target_header[sensor_idx]->publish(header);
+  }
+}
+
+void SmartmicroRadarNode::CAN_targetlist_callback_umrr9f_v4_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<
+    com::master::umrr9f_t169_automotive_v4_0_0::comtargetbaselist::ComTargetBaseList> &
+  targetlist_can_umrr9f_v4_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "CAN Targetlist for umrr9f_v4_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrr9f_t169_automotive_v4_0_0::comtargetbaselist::PortHeader>
+    port_header;
+    port_header = targetlist_can_umrr9f_v4_0_0->GetPortHeader();
+    std::shared_ptr<com::master::umrr9f_t169_automotive_v4_0_0::comtargetbaselist::TargetListHeader>
+    target_header;
+    target_header = targetlist_can_umrr9f_v4_0_0->GetTargetListHeader();
+    sensor_msgs::msg::PointCloud2 msg;
+    umrr_ros2_msgs::msg::CanTargetHeader header;
+    RadarCloudModifier modifier{msg, m_sensors[sensor_idx].frame_id};
+
+    fill_ros_header_stamp(msg, header, port_header->GetTimestamp(), sensor_idx);
+    header.acq_ts_fraction = target_header->GetAcqTimeStampFraction();
+    header.time_stamp = target_header->GetTimeStamp();
+    header.cycle_time = target_header->GetCycleDuration();
+    header.number_of_targets = target_header->GetNumberOfTargets();
+    header.acquisition_setup = target_header->GetAcquisitionSetup();
+    header.cycle_count = target_header->GetCycleCount();
+    for (const auto & target : targetlist_can_umrr9f_v4_0_0->GetTargetList()) {
+      const auto range = target->GetRange();
+      const auto elevation_angle = target->GetElevationAngle();
+      const auto range_2d = range * std::cos(elevation_angle);
+      const auto azimuth_angle = target->GetAzimuthAngle();
+      const auto snr = target->GetSignalLevel() - target->GetNoise();
+      modifier.push_back(
+        {range_2d * std::cos(azimuth_angle), range_2d * std::sin(azimuth_angle),
+          range * std::sin(elevation_angle), target->GetSpeedRadial(), target->GetSignalLevel(),
+          target->GetRCS(), target->GetNoise(), snr, azimuth_angle, elevation_angle, range,
+          kRadarFloatSentinel, kRadarFloatSentinel, kRadarFloatSentinel, kRadarFloatSentinel,
+          kRadarFloatSentinel, kRadarFlagsSentinel, kRadarPeakIdxSentinel});
+    }
+
+    m_publishers[sensor_idx]->publish(msg);
+    m_publishers_can_target_header[sensor_idx]->publish(header);
+  }
+}
+
+void SmartmicroRadarNode::CAN_targetlist_callback_umrra4_v2_0_0(
+  const std::uint32_t sensor_idx,
+  const std::shared_ptr<
+    com::master::umrra4_automotive_v2_0_0::comtargetbaselist::ComTargetBaseList> &
+  targetlist_can_umrra4_v2_0_0,
+  const com::types::ClientId client_id)
+{
+  std::cout << "CAN Targetlist for umrra4_v2_0_0" << std::endl;
+  if (!m_shutdown_requested.load(std::memory_order_acquire)) {
+    std::shared_ptr<com::master::umrra4_automotive_v2_0_0::comtargetbaselist::PortHeader>
+    port_header;
+    port_header = targetlist_can_umrra4_v2_0_0->GetPortHeader();
+    std::shared_ptr<com::master::umrra4_automotive_v2_0_0::comtargetbaselist::TargetListHeader>
+    target_header;
+    target_header = targetlist_can_umrra4_v2_0_0->GetTargetListHeader();
+    sensor_msgs::msg::PointCloud2 msg;
+    umrr_ros2_msgs::msg::CanTargetHeader header;
+    RadarCloudModifier modifier{msg, m_sensors[sensor_idx].frame_id};
+
+    fill_ros_header_stamp(msg, header, port_header->GetTimestamp(), sensor_idx);
+    header.acq_ts_fraction = target_header->GetAcqTimeStampFraction();
+    header.time_stamp = target_header->GetTimeStamp();
+    header.cycle_time = target_header->GetCycleDuration();
+    header.number_of_targets = target_header->GetNumberOfTargets();
+    header.acquisition_setup = target_header->GetAcquisitionSetup();
+    header.cycle_count = target_header->GetCycleCount();
+    for (const auto & target : targetlist_can_umrra4_v2_0_0->GetTargetList()) {
       const auto range = target->GetRange();
       const auto elevation_angle = target->GetElevationAngle();
       const auto range_2d = range * std::cos(elevation_angle);

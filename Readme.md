@@ -43,12 +43,12 @@ python custom_can_sender.py
 > On humble and jazzy the radar driver node is fully functional but the plugins are not supported.
 
 ### UMRR radars and Smart Access API version
-A [smartmicro](https://www.smartmicro.com/automotive-radar) UMRR96, UMRR11, DRVEGRD 171, DRVEGRD 152, DRVEGRD 169, DRVEGRD 169 MSE or DRVEGRD 171 MSE radar is 
+A [smartmicro](https://www.smartmicro.com/automotive-radar) UMRR96, UMRR11, DRVEGRD 171, DRVEGRD 152, DRVEGRD 169, UMRRC1, DRVEGRD 169 MSE or DRVEGRD 171 MSE radar is 
 required to run this node. This code is bundled with a version of Smart Access API. Please make
 sure the version used to publish the data is compatible with this version:
 
-- Date of release: `August 31, 2026`
-- Smart Access Automotive version: `v3.13.0`
+- Date of release: `December 09, 2026`
+- Smart Access Automotive version: `v3.14.0`
 
 For each sensor user interface there is a corressponding sensor firmware. The following list all the possible combinations. 
 
@@ -63,28 +63,34 @@ For each sensor user interface there is a corressponding sensor firmware. The fo
 | UMRR9F Type 169 AUTOMOTIVE v2.4.1                | UMRR9F Type 169: V2.4.0             |
 | UMRR9F Type 169 AUTOMOTIVE v3.0.0                | UMRR9F Type 169: V3.0.0             |
 | UMRR9F Type 169 AUTOMOTIVE v3.2.0                | UMRR9F Type 169: V3.2.0             |
+| UMRR9F Type 169 AUTOMOTIVE v4.0.0                | UMRR9F Type 169: V3.3.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.0.3                | UMRR9D Type 152: V2.5.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.2.2                | UMRR9D Type 152: V2.5.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.4.1                | UMRR9D Type 152: V2.7.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.5.0                | UMRR9D Type 152: V3.3.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.5.0                | UMRR9D Type 152: V3.6.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.7.0                | UMRR9D Type 152: V3.9.0             |
+| UMRR9D Type 152 AUTOMOTIVE v2.0.0                | UMRR9D Type 152: V3.10.1            |
 | UMRRA4 Type 171 AUTOMOTIVE v1.0.1                | UMRRA4 Type 171: V1.0.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.2.1                | UMRRA4 Type 171: V1.2.1             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.4.0                | UMRRA4 Type 171: V2.0.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.4.0                | UMRRA4 Type 171: V2.3.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.6.0                | UMRRA4 Type 171: V2.6.0             |
+| UMRRA4 Type 171 AUTOMOTIVE v2.0.0                | UMRRA4 Type 171: V2.7.1             |
 | UMRR9F Type 169 MSE v1.0.0                       | UMRR9F Type 169-MSE: V1.1.0         |
 | UMRR9F Type 169 MSE v1.1.0                       | UMRR9F Type 169-MSE: V1.3.0         |
 | UMRR9F Type 169 MSE v1.3.0                       | UMRR9F Type 169-MSE: V1.5.0         |
 | UMRR9F Type 169 MSE v2.0.0                       | UMRR9F Type 169-MSE: V1.7.0         |
+| UMRR9F Type 169 MSE v2.0.0                       | UMRR9F Type 169-MSE: V1.8.0         |
 | UMRRA4 Type 171 MSE v1.0.0                       | UMRRA4 Type 171-MSE: V1.0.0         |
 | UMRRA4 Type 171 MSE v2.1.0                       | UMRRA4 Type 171-MSE: V1.3.0         |
 | UMRRA4 Type 171 MSE v3.0.0                       | UMRRA4 Type 171-MSE: V1.5.0         |
+| UMRRA4 Type 171 MSE v3.0.0                       | UMRRA4 Type 171-MSE: V1.6.0         |
 | UMRRA1 Type 166 AUTOMOTIVE v1.0.0                | UMRRA1 Type 166: V1.0.0             |
 | UMRRA1 Type 166 AUTOMOTIVE v2.0.0                | UMRRA1 Type 166: V1.0.0             |
 | UMRRA1 Type 166 AUTOMOTIVE v2.0.1                | UMRRA1 Type 166: V2.0.1             |
 | UMRRA1 Type 166 AUTOMOTIVE v3.0.0                | UMRRA1 Type 166: V3.0.0             |
+| UMRRC1 Type 193 AUTOMOTIVE v1.0.0                | UMRRC1 Type 193: V1.0.0             |
 
 ### Point cloud message wrapper library
 To add targets to the point cloud in a safe and quick fashion a
@@ -125,7 +131,7 @@ The driver publishes the following topics per sensor, where `<N>` is the sensor 
 | `smart_radar/can_objectheader_<N>`  | `umrr_ros2_msgs/CanObjectHeader`     | CAN-based object list header                |
 | `smart_radar/port_faultreport_<N>`  | `umrr_ros2_msgs/PortFaultReportsMsg` | Fault reports (supported models only)       |
 
-**Fault reporting** is available for models: `umrra4_mse_v3_0_0`, `umrr9f_mse_v2_0_0`, `umrr9f_v3_2_0`, `umrr9d_v1_7_0`, `umrra4_v1_6_0`. Message types used by the driver are defined in `umrr_ros2_msgs/msg/` — see `PortTargetHeader`, `CanTargetHeader`, `PortObjectHeader`, `CanObjectHeader`, and `PortFaultReportsMsg` for full field definitions.
+**Fault reporting** is available for models: `umrra4_mse_v3_0_0`, `umrr9f_mse_v2_0_0`, `umrr9f_v3_2_0`, `umrr9d_v1_7_0`, `umrra4_v1_6_0`, `umrr9f_v4_0_0`, `umrr9d_v2_0_0`, `umrra4_v2_0_0`. Message types used by the driver are defined in `umrr_ros2_msgs/msg/` — see `PortTargetHeader`, `CanTargetHeader`, `PortObjectHeader`, `CanObjectHeader`, and `PortFaultReportsMsg` for full field definitions.
 
 ### Interface Configuration:
 For setting up a sensor with ethernet or can, the interfaces of the should be set properly prior to configuring the node.
@@ -210,15 +216,20 @@ A ros2 `SetMode` service should be called to implement these mode changes. These
 - `sensor_id`: the id of the sensor to which the service call should be sent.
 - `value_types`: the data types for the params `0: float32, 1: uint32, 2: uint16, 3: uint8`.
 - `section_name`: the name of the section in the instruction file.
+- `dim_indices` (optional): element index per param for array parameters. Leave empty to address element 0 of every param.
 
 For instance, changing the `Index of center frequency (center_frequency_idx)` of a UMRR-A4 sensor to `(1)` mode would require the following call:
 `ros2 service call /smart_radar/set_radar_mode umrr_ros2_msgs/srv/SetMode "{section_name: auto_interface_0dim, sensor_id: 100, params: ['center_frequency_idx'], values: ['1'], value_types: [3]}"`
+
+Array parameters are written element by element. For instance, setting the first two time slots of a UMRRC1 sensor:
+`ros2 service call /smart_radar/set_radar_mode umrr_ros2_msgs/srv/SetMode "{section_name: Parameter_Time_Slot_Configuration, sensor_id: 100, params: ['configured_slots', 'configured_slots'], values: ['5', '7'], value_types: [1, 1], dim_indices: [0, 1]}"`
 
 A ros2 'GetMode' service can be called to get the actual sensor modes. The inputs for this call are:
 - `params`: name/names of the mode instructions (specific to the sensor).
 - `sensor_id`: the id of the sensor to which the service call should be sent.
 - `param_types`: the data types for the params `0: float32, 1: uint32, 2: uint16, 3: uint8`.
 - `section_name`: the name of the section in the instruction file.
+- `dim_indices` (optional): element index per param for array parameters. Leave empty to address element 0 of every param.
 
 For instance, getting the `Index of center frequency (center_frequency_idx)` of a UMRR-A4 sensor to `(1)` mode would require the following call:
 `ros2 service call /smart_radar/get_radar_mode umrr_ros2_msgs/srv/GetMode "{section_name: auto_interface_0dim, sensor_id: 100, params: ['center_frequency_idx'], param_types: [3]}"`
@@ -250,17 +261,6 @@ The IP addresses of the sensors could be assigned using:
 
 Each sensor has to be assigned a unique IP address!
 
-To use the ros2 `SetIp`service we require two inputs:
-- `value_ip`: the value of the ip address in decimal. For instance to set the IP to `192.168.11.64` its corresponding
-value in decimal `3232238400` should be used.
-- `sensor_id`: the sensor whose ip address is to be changed.
-
-The call for such a service would be as follows:
-`ros2 service call /smart_radar/set_ip_address umrr_ros2_msgs/srv/SetIp "{value_ip: 3232238400, sensor_id: 100}"`
-
-Note: For successful execution of this call it is important that the sensor is restarted, the ip address in the
-[`radar.params.template.yaml`](umrr_ros2_driver/param/radar.params.template.yaml) is updated and the driver is build again.
-
 ## Firmware download
 All the smartmicro radar sensors have independent firmware which are updated every now and than. To keep the sensor updated a firmware download
 needs to be performed.
@@ -286,6 +286,8 @@ The sensor services respond with certain value codes. The following is a lookup 
 | 6     | Invalid protection |
 | 7     | Value out of minimal bounds |
 | 8     | Value out of maximal bounds |
+| 11    | Dimension of instruction is not valid |
+| 12    | Element of instruction is not valid (e.g. index out of range) |
 
 ## RVIZ plugins and custom CAN sender
 The following RViz plugins are provided (foxy only):
