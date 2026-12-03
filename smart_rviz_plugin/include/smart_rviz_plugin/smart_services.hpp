@@ -16,8 +16,10 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QFormLayout>
+#include <cstdint>
 #include <rclcpp/rclcpp.hpp>
 #include <rviz_common/panel.hpp>
+#include <vector>
 
 #include "umrr_ros2_msgs/srv/send_command.hpp"
 #include "umrr_ros2_msgs/srv/set_mode.hpp"
@@ -94,6 +96,48 @@ private:
   /// @brief      Populates the table with the available user interface files.
   void populate_file_menu();
 
+  bool read_parameter_target(uint32_t & sensor_id);
+  bool read_element_index(bool & has_index, uint16_t & index);
+  void add_parameter_to_batch();
+  void remove_parameter_from_batch();
+  void update_parameter_batch_buttons();
+  void send_parameter_batch();
+  void submit_parameter_write(
+    const umrr_ros2_msgs::srv::SetMode::Request::SharedPtr & request,
+    const QString & submission);
+  void submit_parameter_read(
+    const umrr_ros2_msgs::srv::GetMode::Request::SharedPtr & request,
+    const QString & submission);
+
+  umrr_ros2_msgs::srv::SetMode::Request parameter_batch;
+  bool parameter_batch_is_write{true};
+  QTableWidget * parameter_batch_table{nullptr};
+  QPushButton * add_parameter_batch_button{nullptr};
+  QPushButton * remove_parameter_batch_button{nullptr};
+  QPushButton * send_parameter_batch_button{nullptr};
+
+  struct StatusRead
+  {
+    QString section;
+    QString name;
+    uint32_t sensor_id;
+    uint8_t type;
+  };
+
+  bool read_status_form(StatusRead & read);
+  void reset_status_tab();
+  void add_status_to_batch();
+  void remove_status_from_batch();
+  void update_status_batch_buttons();
+  void send_status_batch();
+  void submit_status_reads(const std::vector<StatusRead> & reads);
+
+  std::vector<StatusRead> status_batch;
+  QTableWidget * status_batch_table{nullptr};
+  QPushButton * add_status_batch_button{nullptr};
+  QPushButton * remove_status_batch_button{nullptr};
+  QPushButton * send_status_batch_button{nullptr};
+
   // File paths
   const QString current_directory = QDir::currentPath();
   QString param_json_file_path;
@@ -110,6 +154,7 @@ private:
   // Parameter input fields
   QLineEdit * param_name_line_edit{nullptr};
   QLineEdit * param_value_line_edit{nullptr};
+  QLineEdit * param_element_index{nullptr};
   QLineEdit * param_sensor_id{nullptr};
   QLineEdit * param_section_name{nullptr};
   

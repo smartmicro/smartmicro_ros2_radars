@@ -24,6 +24,7 @@ from launch.actions import ExecuteProcess, TimerAction
 import pytest
 import rclpy
 import sensor_msgs.msg as sensor_msgs
+import umrr_ros2_msgs.msg as umrr_msgs
 from ament_index_python import get_package_share_directory
 from launch_ros.actions import Node
 
@@ -74,13 +75,13 @@ def generate_test_description():
         output='screen',
     )
 
-    set_angular_separation_service = ExecuteProcess(
+    set_detection_sensitivity_service = ExecuteProcess(
         cmd=[
             'ros2', 'service', 'call',
             '/smart_radar/set_radar_mode',
             'umrr_ros2_msgs/srv/SetMode',
             '{section_name: auto_interface_0dim, sensor_id: 100, '
-            'params: ["angular_separation"], values: ["1"], value_types: [3]}'
+            'params: ["detection_sensitivity"], values: ["2"], value_types: [3]}'
         ],
         output='screen'
     )
@@ -101,9 +102,32 @@ def generate_test_description():
             'ros2', 'service', 'call',
             '/smart_radar/get_radar_status',
             'umrr_ros2_msgs/srv/GetStatus',
-            '{section_name: auto_interface, sensor_id: 400, '
+            '{section_name: Status, sensor_id: 400, '
             'statuses: ["sw_version_major", "sw_version_minor"], '
             'status_types: [1, 1]}'
+        ],
+        output='screen',
+    )
+
+    set_configured_slots_service = ExecuteProcess(
+        cmd=[
+            'ros2', 'service', 'call',
+            '/smart_radar/set_radar_mode',
+            'umrr_ros2_msgs/srv/SetMode',
+            '{section_name: Parameter_Time_Slot_Configuration, sensor_id: 400, '
+            'params: ["configured_slots", "configured_slots"], '
+            'values: ["1", "2"], value_types: [1, 1], dim_indices: [0, 2]}'
+        ],
+        output='screen',
+    )
+
+    get_configured_slots_service = ExecuteProcess(
+        cmd=[
+            'ros2', 'service', 'call',
+            '/smart_radar/get_radar_mode',
+            'umrr_ros2_msgs/srv/GetMode',
+            '{section_name: Parameter_Time_Slot_Configuration, sensor_id: 400, '
+            'params: ["configured_slots"], param_types: [1], dim_indices: [2]}'
         ],
         output='screen',
     )
@@ -112,9 +136,11 @@ def generate_test_description():
         launch.LaunchDescription([
             radar_node,
             TimerAction(period=2.0, actions=[set_frequency_sweep_service]),
-            TimerAction(period=3.0, actions=[set_angular_separation_service]),
+            TimerAction(period=3.0, actions=[set_detection_sensitivity_service]),
             TimerAction(period=4.0, actions=[get_range_toggle_mode_service]),
             TimerAction(period=5.0, actions=[get_software_version_service]),
+            TimerAction(period=6.0, actions=[set_configured_slots_service]),
+            TimerAction(period=7.0, actions=[get_configured_slots_service]),
             launch_testing.actions.ReadyToTest(),
         ]),
         {
@@ -144,9 +170,17 @@ class TestSmartNode(unittest.TestCase):
 
     def test_smart_node_publishes(self):
         # Expect the smartnode to publish strings on 'smart_radar/port_targets_'
+        data_rx_s0 = []
+        header_rx_s0 = []
         data_rx_s1 = []
         data_rx_s2 = []
         data_rx_s3 = []
+
+        def data_rx_s0_callback(msg):
+            data_rx_s0.append(msg)
+
+        def header_rx_s0_callback(msg):
+            header_rx_s0.append(msg)
 
         def data_rx_s1_callback(msg):
             data_rx_s1.append(msg)
@@ -157,6 +191,18 @@ class TestSmartNode(unittest.TestCase):
         def data_rx_s3_callback(msg):
             data_rx_s3.append(msg)
 
+        sub_s0 = self.test_node.create_subscription(
+            sensor_msgs.PointCloud2,
+            'smart_radar/port_targets_0',
+            data_rx_s0_callback,
+            10
+        )
+        sub_header_s0 = self.test_node.create_subscription(
+            umrr_msgs.PortTargetHeader,
+            'smart_radar/port_targetheader_0',
+            header_rx_s0_callback,
+            10
+        )
         sub_s1 = self.test_node.create_subscription(
             sensor_msgs.PointCloud2,
             'smart_radar/port_targets_3',
@@ -181,22 +227,34 @@ class TestSmartNode(unittest.TestCase):
 
             while time.time() < end_time:
                 rclpy.spin_once(self.test_node, timeout_sec=0.1)
+                if len(data_rx_s0) > 1:
+                    print(f"Data from S0 received at {time.time()}")
                 if len(data_rx_s1) > 1:
                     print(f"Data from S1 received at {time.time()}")
                 if len(data_rx_s2) > 1:
                     print(f"Data from S2 received at {time.time()}")
                 if len(data_rx_s3) > 1:
                     print(f"Data from S3 received at {time.time()}")
+            self.assertGreater(len(data_rx_s0), 1)
+            self.assertGreater(len(header_rx_s0), 1)
             self.assertGreater(len(data_rx_s1), 1)
             self.assertGreater(len(data_rx_s2), 1)
             self.assertGreater(len(data_rx_s3), 1)
 
             # Validate that target cloud schema includes all expected fields.
-            for msg in (data_rx_s1[-1], data_rx_s2[-1], data_rx_s3[-1]):
+            for msg in (data_rx_s0[-1], data_rx_s1[-1], data_rx_s2[-1], data_rx_s3[-1]):
                 field_names = [field.name for field in msg.fields]
                 self.assertEqual(field_names, EXPECTED_TARGET_FIELDS)
 
+            # Validate ComTargetList v4.2.0 header metadata for sensor_0.
+            header_s0 = header_rx_s0[-1]
+            self.assertEqual(header_s0.port_ver_major, 4)
+            self.assertEqual(header_s0.port_ver_minor, 2)
+            self.assertEqual(header_s0.acquisition_time_stamp_base, 2)
+
         finally:
+            self.test_node.destroy_subscription(sub_s0)
+            self.test_node.destroy_subscription(sub_header_s0)
             self.test_node.destroy_subscription(sub_s1)
             self.test_node.destroy_subscription(sub_s2)
             self.test_node.destroy_subscription(sub_s3)
