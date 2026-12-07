@@ -16,24 +16,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v2
 
-      # Temporarily disabled for [wip] PR until Smart Access 3.14.0 is uploaded
-      # - name: Get the Smart Access binaries
-      #   run: echo "yes" | ./smart_extract.sh
-      #
-      # - name: Build docker container
-      #   run: docker build --build-arg ROS_DISTRO=${{ matrix.ros_distro }} -t umrr-ros:${{ matrix.ros_distro }} .
-      #
-      # - name: Build the driver
-      #   run: docker run --rm -v $(pwd):/code umrr-ros:${{ matrix.ros_distro }} colcon build --packages-skip smart_rviz_plugin
-      #
-      # - name: Run tests
-      #   run: >
-      #     ROS_DISTRO=${{ matrix.ros_distro }}
-      #     docker compose -f docker-compose.yml -f docker-compose.quiet.yml up
-      #     --no-attach sensor_0 --no-attach sensor_1 --no-attach sensor_2 --no-attach sensor_3
-      #
-      # - name: Collect test results
-      #   run: docker run --rm -v`pwd`:/code umrr-ros:${{ matrix.ros_distro }} colcon test-result --all --verbose
-      #
-      # - name: Shut down containers
-      #   run: docker compose -f docker-compose.yml -f docker-compose.quiet.yml down
+      - name: Get the Smart Access binaries
+        run: echo "yes" | ./smart_extract.sh
+
+      - name: Build docker container
+        run: docker build --build-arg ROS_DISTRO=${{ matrix.ros_distro }} -t umrr-ros:${{ matrix.ros_distro }} .
+
+      - name: Build the driver
+        run: docker run --rm -v $(pwd):/code umrr-ros:${{ matrix.ros_distro }} colcon build --packages-skip smart_rviz_plugin
+
+      - name: Run tests
+        run: >
+          ROS_DISTRO=${{ matrix.ros_distro }}
+          docker compose -f docker-compose.yml -f docker-compose.quiet.yml up
+          --no-attach sensor_0 --no-attach sensor_1 --no-attach sensor_2 --no-attach sensor_3
+
+      - name: Collect test results
+        run: docker run --rm -v`pwd`:/code umrr-ros:${{ matrix.ros_distro }} colcon test-result --all --verbose
+
+      - name: Shut down containers
+        run: docker compose -f docker-compose.yml -f docker-compose.quiet.yml down
