@@ -152,7 +152,7 @@ All notable changes to this project will be documented in this file. This projec
 - **RViz Support Extensions**: Extended RViz service and status support.
 - **Configuration and Validation**: Updated configuration, integration tests, and documentation.
 
-## Unreleased
+## v10.0.0 - 2026-12-09
 
 ### New Features
 - **New User Interfaces**: Added support for:
