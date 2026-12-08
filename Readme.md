@@ -70,13 +70,13 @@ For each sensor user interface there is a corressponding sensor firmware. The fo
 | UMRR9D Type 152 AUTOMOTIVE v1.5.0                | UMRR9D Type 152: V3.3.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.5.0                | UMRR9D Type 152: V3.6.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.7.0                | UMRR9D Type 152: V3.9.0             |
-| UMRR9D Type 152 AUTOMOTIVE v2.0.0                | UMRR9D Type 152: V3.10.1            |
+| UMRR9D Type 152 AUTOMOTIVE v2.0.0                | UMRR9D Type 152: V3.10.2            |
 | UMRRA4 Type 171 AUTOMOTIVE v1.0.1                | UMRRA4 Type 171: V1.0.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.2.1                | UMRRA4 Type 171: V1.2.1             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.4.0                | UMRRA4 Type 171: V2.0.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.4.0                | UMRRA4 Type 171: V2.3.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.6.0                | UMRRA4 Type 171: V2.6.0             |
-| UMRRA4 Type 171 AUTOMOTIVE v2.0.0                | UMRRA4 Type 171: V2.7.1             |
+| UMRRA4 Type 171 AUTOMOTIVE v2.0.0                | UMRRA4 Type 171: V2.7.2             |
 | UMRR9F Type 169 MSE v1.0.0                       | UMRR9F Type 169-MSE: V1.1.0         |
 | UMRR9F Type 169 MSE v1.1.0                       | UMRR9F Type 169-MSE: V1.3.0         |
 | UMRR9F Type 169 MSE v1.3.0                       | UMRR9F Type 169-MSE: V1.5.0         |
