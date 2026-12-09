@@ -26,6 +26,7 @@
 #include <umrr9d_t152_automotive_v1_4_1/DataStreamServiceIface.h>
 #include <umrr9d_t152_automotive_v1_5_0/DataStreamServiceIface.h>
 #include <umrr9d_t152_automotive_v1_7_0/DataStreamServiceIface.h>
+#include <umrr9d_t152_automotive_v2_0_0/DataStreamServiceIface.h>
 #include <umrr9f_t169_automotive_v1_1_1/DataStreamServiceIface.h>
 #include <umrr9f_t169_automotive_v2_0_0/DataStreamServiceIface.h>
 #include <umrr9f_t169_automotive_v2_1_1/DataStreamServiceIface.h>
@@ -33,6 +34,7 @@
 #include <umrr9f_t169_automotive_v2_4_1/DataStreamServiceIface.h>
 #include <umrr9f_t169_automotive_v3_0_0/DataStreamServiceIface.h>
 #include <umrr9f_t169_automotive_v3_2_0/DataStreamServiceIface.h>
+#include <umrr9f_t169_automotive_v4_0_0/DataStreamServiceIface.h>
 #include <umrr9f_t169_mse_v1_0_0/DataStreamServiceIface.h>
 #include <umrr9f_t169_mse_v1_1_0/DataStreamServiceIface.h>
 #include <umrr9f_t169_mse_v1_3_0/DataStreamServiceIface.h>
@@ -41,6 +43,7 @@
 #include <umrra4_automotive_v1_2_1/DataStreamServiceIface.h>
 #include <umrra4_automotive_v1_4_0/DataStreamServiceIface.h>
 #include <umrra4_automotive_v1_6_0/DataStreamServiceIface.h>
+#include <umrra4_automotive_v2_0_0/DataStreamServiceIface.h>
 #include <umrra4_mse_v1_0_0/DataStreamServiceIface.h>
 #include <umrra4_mse_v2_1_0/DataStreamServiceIface.h>
 #include <umrra4_mse_v3_0_0/DataStreamServiceIface.h>
@@ -48,6 +51,8 @@
 #include <umrra1_t166_b_automotive_v2_0_0/DataStreamServiceIface.h>
 #include <umrra1_t166_b_automotive_v2_0_1/DataStreamServiceIface.h>
 #include <umrra1_t166_b_automotive_v3_0_0/DataStreamServiceIface.h>
+#include <umrra1_t166_b_automotive_v4_0_0/DataStreamServiceIface.h>
+#include <umrrc1_t193_automotive_v1_0_0/DataStreamServiceIface.h>
 
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
@@ -63,7 +68,6 @@
 #include <umrr_ros2_msgs/srv/get_mode.hpp>
 #include <umrr_ros2_msgs/srv/get_status.hpp>
 #include <umrr_ros2_msgs/srv/send_command.hpp>
-#include <umrr_ros2_msgs/srv/set_ip.hpp>
 #include <umrr_ros2_msgs/srv/set_mode.hpp>
 
 #include <umrr_ros2_driver/update_service.hpp>
@@ -526,6 +530,35 @@ private:
 
   ///
   /// @brief      A callback that is called when a new target list port for
+  /// umrr9f_v4_0_0 T169 arrives.
+  ///
+  /// @param[in]  sensor_idx   The sensor id for respective published topic.
+  /// @param[in]  targetlist_port_umrr9f_v4_0_0  The target list port
+  /// @param[in]  client_id  The client_id of the sensor
+  ///
+  void targetlist_callback_umrr9f_v4_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrr9f_t169_automotive_v4_0_0::comtargetlist::ComTargetList> &
+    targetlist_port_umrr9f_v4_0_0,
+    const com::types::ClientId client_id);
+
+  ///
+  /// @brief      A callback that is called when a new fault report for
+  /// umrr9f_v4_0_0 T169 arrives.
+  /// @param[in]  sensor_idx  The sensor index for the respective published topic.
+  /// @param[in]  fault_report_umrr9f_v4_0_0  The fault report port.
+  /// @param[in]  client_id The client_id of the sensor
+  ///
+  void faultreport_callback_umrr9f_v4_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrr9f_t169_automotive_v4_0_0::faultreports::FaultReports> &
+    fault_report_umrr9f_v4_0_0,
+    const com::types::ClientId client_id);
+
+  ///
+  /// @brief      A callback that is called when a new target list port for
   /// umrr9d_v1_0_3 T152 arrives.
   ///
   /// @param[in]  sensor_idx   The sensor id for respective published topic.
@@ -612,6 +645,34 @@ private:
 
   ///
   /// @brief      A callback that is called when a new target list port for
+  /// umrr9d_v2_0_0 T152 arrives.
+  /// @param[in]  sensor_idx  The sensor id for the respected published topic.
+  /// @param[in]  targetlist_port_umrr9d_v2_0_0  The target list port
+  /// @param[in]  client_id The client_id of the sensor
+  ///
+  void targetlist_callback_umrr9d_v2_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrr9d_t152_automotive_v2_0_0::comtargetlist::ComTargetList> &
+    targetlist_port_umrr9d_v2_0_0,
+    const com::types::ClientId client_id);
+
+  ///
+  /// @brief      A callback that is called when a new fault report for
+  /// umrr9d_v2_0_0 T152 arrives.
+  /// @param[in]  sensor_idx  The sensor index for the respective published topic.
+  /// @param[in]  fault_report_umrr9d_v2_0_0  The fault report port.
+  /// @param[in]  client_id The client_id of the sensor
+  ///
+  void faultreport_callback_umrr9d_v2_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrr9d_t152_automotive_v2_0_0::faultreports::FaultReports> &
+    fault_report_umrr9d_v2_0_0,
+    const com::types::ClientId client_id);
+
+  ///
+  /// @brief      A callback that is called when a new target list port for
   /// umrra4_v1_0_1 T171 arrives.
   /// @param[in]  sensor_idx  The sensor id for the respected published topic.
   /// @param[in]  targetlist_port_umrra4_v1_0_1  The target list port
@@ -682,6 +743,34 @@ private:
 
   ///
   /// @brief      A callback that is called when a new target list port for
+  /// umrra4_v2_0_0 T171 arrives.
+  /// @param[in]  sensor_idx  The sensor id for the respected published topic.
+  /// @param[in]  targetlist_port_umrra4_v2_0_0  The target list port
+  /// @param[in]  client_id The client_id of the sensor
+  ///
+  void targetlist_callback_umrra4_v2_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrra4_automotive_v2_0_0::comtargetlist::ComTargetList> &
+    targetlist_port_umrra4_v2_0_0,
+    const com::types::ClientId client_id);
+
+  ///
+  /// @brief      A callback that is called when a new fault report for
+  /// umrra4_v2_0_0 T171 arrives.
+  /// @param[in]  sensor_idx  The sensor id for the respected published topic.
+  /// @param[in]  fault_report_umrra4_v2_0_0  The fault list port
+  /// @param[in]  client_id The client_id of the sensor
+  ///
+  void faultreport_callback_umrra4_v2_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrra4_automotive_v2_0_0::faultreports::FaultReports> &
+    fault_report_umrra4_v2_0_0,
+    const com::types::ClientId client_id);
+
+  ///
+  /// @brief      A callback that is called when a new target list port for
   /// umrra1_v1_0_0 T166 arrives.
   /// @param[in]  sensor_idx  The sensor id for the respected published topic.
   /// @param[in]  targetlist_port_umrra1_v1_0_0  The target list port
@@ -734,6 +823,34 @@ private:
     const std::shared_ptr<
       com::master::umrra1_t166_b_automotive_v3_0_0::comtargetlist::ComTargetList> &
     targetlist_port_umrra1_v3_0_0,
+    const com::types::ClientId client_id);
+
+  ///
+  /// @brief      A callback that is called when a new target list port for
+  /// umrra1_v4_0_0 T166 arrives.
+  /// @param[in]  sensor_idx  The sensor id for the respected published topic.
+  /// @param[in]  targetlist_port_umrra1_v4_0_0  The target list port
+  /// @param[in]  client_id The client_id of the sensor
+  ///
+  void targetlist_callback_umrra1_v4_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrra1_t166_b_automotive_v4_0_0::comtargetlist::ComTargetList> &
+    targetlist_port_umrra1_v4_0_0,
+    const com::types::ClientId client_id);
+
+  ///
+  /// @brief      A callback that is called when a new target list port for
+  /// umrrc1_v1_0_0 T193 arrives.
+  /// @param[in]  sensor_idx  The sensor id for the respected published topic.
+  /// @param[in]  targetlist_port_umrrc1_v1_0_0  The target list port
+  /// @param[in]  client_id The client_id of the sensor
+  ///
+  void targetlist_callback_umrrc1_v1_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrrc1_t193_automotive_v1_0_0::comtargetlist::ComTargetList> &
+    targetlist_port_umrrc1_v1_0_0,
     const com::types::ClientId client_id);
 
   ///
@@ -1053,6 +1170,20 @@ private:
     const com::types::ClientId client_id);
 
   ///
+  /// @brief      Handles a CAN target list from an UMRR9F v4.0.0 radar.
+  ///
+  /// @param[in]  sensor_idx  The sensor index for the respective published topic.
+  /// @param[in]  targetlist_can_umrr9f_v4_0_0  The received CAN target list.
+  /// @param[in]  client_id  The client identifier of the sensor.
+  ///
+  void CAN_targetlist_callback_umrr9f_v4_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrr9f_t169_automotive_v4_0_0::comtargetbaselist::ComTargetBaseList> &
+    targetlist_can_umrr9f_v4_0_0,
+    const com::types::ClientId client_id);
+
+  ///
   /// @brief      A callback that is called when a new CAN target list for
   /// umrr9d_v1_0_3 T152 arrives.
   ///
@@ -1127,6 +1258,20 @@ private:
     const com::types::ClientId client_id);
 
   ///
+  /// @brief      Handles a CAN target list from an UMRR9D v2.0.0 radar.
+  ///
+  /// @param[in]  sensor_idx  The sensor index for the respective published topic.
+  /// @param[in]  targetlist_can_umrr9d_v2_0_0  The received CAN target list.
+  /// @param[in]  client_id  The client identifier of the sensor.
+  ///
+  void CAN_targetlist_callback_umrr9d_v2_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrr9d_t152_automotive_v2_0_0::comtargetbaselist::ComTargetBaseList> &
+    targetlist_can_umrr9d_v2_0_0,
+    const com::types::ClientId client_id);
+
+  ///
   /// @brief      A callback that is called when a new CAN target list for
   /// umrra4_v1_0_1 T171 arrives.
   ///
@@ -1186,6 +1331,20 @@ private:
     const com::types::ClientId client_id);
 
   ///
+  /// @brief      Handles a CAN target list from an UMRRA4 v2.0.0 radar.
+  ///
+  /// @param[in]  sensor_idx  The sensor index for the respective published topic.
+  /// @param[in]  targetlist_can_umrra4_v2_0_0  The received CAN target list.
+  /// @param[in]  client_id  The client identifier of the sensor.
+  ///
+  void CAN_targetlist_callback_umrra4_v2_0_0(
+    const std::uint32_t sensor_idx,
+    const std::shared_ptr<
+      com::master::umrra4_automotive_v2_0_0::comtargetbaselist::ComTargetBaseList> &
+    targetlist_can_umrra4_v2_0_0,
+    const com::types::ClientId client_id);
+
+  ///
   /// @brief      Read parameters and update the json config files required by
   /// Smart Access C++ API.
   ///
@@ -1234,16 +1393,6 @@ private:
     const std::string & section_name);
 
   ///
-  /// @brief      Callback for changing IP address.
-  ///
-  /// @param[in]  client_id  The client identifier.
-  /// @param[in]  response   The response batch.
-  ///
-  void sensor_response_ip(
-    const com::types::ClientId client_id,
-    const std::shared_ptr<com::master::ResponseBatch> & response);
-
-  ///
   /// @brief      Sends instructions to the sensor.
   ///
   /// @param[in]  request   The request.
@@ -1252,16 +1401,6 @@ private:
   void set_radar_mode(
     const std::shared_ptr<umrr_ros2_msgs::srv::SetMode::Request> request,
     std::shared_ptr<umrr_ros2_msgs::srv::SetMode::Response> response);
-
-  ///
-  /// @brief      Configures the sensor IP address.
-  ///
-  /// @param[in]  request   The request.
-  /// @param[out] response  The response.
-  ///
-  void ip_address(
-    const std::shared_ptr<umrr_ros2_msgs::srv::SetIp::Request> request,
-    std::shared_ptr<umrr_ros2_msgs::srv::SetIp::Response> response);
 
   ///
   /// @brief      Sends command to the sensor.
@@ -1412,7 +1551,6 @@ private:
     const std::string & section_name);
 
   rclcpp::Service<umrr_ros2_msgs::srv::SetMode>::SharedPtr mode_srv_;
-  rclcpp::Service<umrr_ros2_msgs::srv::SetIp>::SharedPtr ip_addr_srv_;
   rclcpp::Service<umrr_ros2_msgs::srv::SendCommand>::SharedPtr command_srv_;
   rclcpp::Service<umrr_ros2_msgs::srv::FirmwareDownload>::SharedPtr download_srv_;
   rclcpp::Service<umrr_ros2_msgs::srv::GetStatus>::SharedPtr status_srv_;
@@ -1471,6 +1609,9 @@ std::shared_ptr<
   com::master::umrra4_automotive_v1_6_0::DataStreamServiceIface>
 data_umrra4_v1_6_0{};
 std::shared_ptr<
+  com::master::umrra4_automotive_v2_0_0::DataStreamServiceIface>
+data_umrra4_v2_0_0{};
+std::shared_ptr<
   com::master::umrr11_t132_automotive_v1_1_2::DataStreamServiceIface>
 data_umrr11{};
 std::shared_ptr<
@@ -1498,6 +1639,9 @@ std::shared_ptr<
   com::master::umrr9f_t169_automotive_v3_2_0::DataStreamServiceIface>
 data_umrr9f_v3_2_0{};
 std::shared_ptr<
+  com::master::umrr9f_t169_automotive_v4_0_0::DataStreamServiceIface>
+data_umrr9f_v4_0_0{};
+std::shared_ptr<
   com::master::umrr9d_t152_automotive_v1_0_3::DataStreamServiceIface>
 data_umrr9d_v1_0_3{};
 std::shared_ptr<
@@ -1512,6 +1656,9 @@ data_umrr9d_v1_5_0{};
 std::shared_ptr<
   com::master::umrr9d_t152_automotive_v1_7_0::DataStreamServiceIface>
 data_umrr9d_v1_7_0{};
+std::shared_ptr<
+  com::master::umrr9d_t152_automotive_v2_0_0::DataStreamServiceIface>
+data_umrr9d_v2_0_0{};
 std::shared_ptr<
   com::master::umrr9f_t169_mse_v1_0_0::DataStreamServiceIface>
 data_umrr9f_mse_v1_0_0{};
@@ -1545,6 +1692,12 @@ data_umrra1_v2_0_1{};
 std::shared_ptr<
   com::master::umrra1_t166_b_automotive_v3_0_0::DataStreamServiceIface>
 data_umrra1_v3_0_0{};
+std::shared_ptr<
+  com::master::umrra1_t166_b_automotive_v4_0_0::DataStreamServiceIface>
+data_umrra1_v4_0_0{};
+std::shared_ptr<
+  com::master::umrrc1_t193_automotive_v1_0_0::DataStreamServiceIface>
+data_umrrc1_v1_0_0{};
 
 }  // namespace radar
 }  // namespace drivers

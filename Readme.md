@@ -43,12 +43,12 @@ python custom_can_sender.py
 > On humble and jazzy the radar driver node is fully functional but the plugins are not supported.
 
 ### UMRR radars and Smart Access API version
-A [smartmicro](https://www.smartmicro.com/automotive-radar) UMRR96, UMRR11, DRVEGRD 171, DRVEGRD 152, DRVEGRD 169, DRVEGRD 169 MSE or DRVEGRD 171 MSE radar is 
+A [smartmicro](https://www.smartmicro.com/automotive-radar) UMRR96, UMRR11, DRVEGRD 171, DRVEGRD 152, DRVEGRD 169, DRVEGRD 166, DRVEGRD 193, DRVEGRD 169 MSE or DRVEGRD 171 MSE radar is 
 required to run this node. This code is bundled with a version of Smart Access API. Please make
 sure the version used to publish the data is compatible with this version:
 
-- Date of release: `August 31, 2026`
-- Smart Access Automotive version: `v3.13.0`
+- Date of release: `December 09, 2026`
+- Smart Access Automotive version: `v3.14.0`
 
 For each sensor user interface there is a corressponding sensor firmware. The following list all the possible combinations. 
 
@@ -63,35 +63,42 @@ For each sensor user interface there is a corressponding sensor firmware. The fo
 | UMRR9F Type 169 AUTOMOTIVE v2.4.1                | UMRR9F Type 169: V2.4.0             |
 | UMRR9F Type 169 AUTOMOTIVE v3.0.0                | UMRR9F Type 169: V3.0.0             |
 | UMRR9F Type 169 AUTOMOTIVE v3.2.0                | UMRR9F Type 169: V3.2.0             |
+| UMRR9F Type 169 AUTOMOTIVE v4.0.0                | UMRR9F Type 169: V3.3.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.0.3                | UMRR9D Type 152: V2.5.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.2.2                | UMRR9D Type 152: V2.5.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.4.1                | UMRR9D Type 152: V2.7.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.5.0                | UMRR9D Type 152: V3.3.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.5.0                | UMRR9D Type 152: V3.6.0             |
 | UMRR9D Type 152 AUTOMOTIVE v1.7.0                | UMRR9D Type 152: V3.9.0             |
+| UMRR9D Type 152 AUTOMOTIVE v2.0.0                | UMRR9D Type 152: V3.10.2            |
 | UMRRA4 Type 171 AUTOMOTIVE v1.0.1                | UMRRA4 Type 171: V1.0.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.2.1                | UMRRA4 Type 171: V1.2.1             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.4.0                | UMRRA4 Type 171: V2.0.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.4.0                | UMRRA4 Type 171: V2.3.0             |
 | UMRRA4 Type 171 AUTOMOTIVE v1.6.0                | UMRRA4 Type 171: V2.6.0             |
+| UMRRA4 Type 171 AUTOMOTIVE v2.0.0                | UMRRA4 Type 171: V2.7.2             |
 | UMRR9F Type 169 MSE v1.0.0                       | UMRR9F Type 169-MSE: V1.1.0         |
 | UMRR9F Type 169 MSE v1.1.0                       | UMRR9F Type 169-MSE: V1.3.0         |
 | UMRR9F Type 169 MSE v1.3.0                       | UMRR9F Type 169-MSE: V1.5.0         |
 | UMRR9F Type 169 MSE v2.0.0                       | UMRR9F Type 169-MSE: V1.7.0         |
+| UMRR9F Type 169 MSE v2.0.0                       | UMRR9F Type 169-MSE: V1.8.0         |
 | UMRRA4 Type 171 MSE v1.0.0                       | UMRRA4 Type 171-MSE: V1.0.0         |
 | UMRRA4 Type 171 MSE v2.1.0                       | UMRRA4 Type 171-MSE: V1.3.0         |
 | UMRRA4 Type 171 MSE v3.0.0                       | UMRRA4 Type 171-MSE: V1.5.0         |
+| UMRRA4 Type 171 MSE v3.0.0                       | UMRRA4 Type 171-MSE: V1.6.0         |
 | UMRRA1 Type 166 AUTOMOTIVE v1.0.0                | UMRRA1 Type 166: V1.0.0             |
 | UMRRA1 Type 166 AUTOMOTIVE v2.0.0                | UMRRA1 Type 166: V1.0.0             |
 | UMRRA1 Type 166 AUTOMOTIVE v2.0.1                | UMRRA1 Type 166: V2.0.1             |
 | UMRRA1 Type 166 AUTOMOTIVE v3.0.0                | UMRRA1 Type 166: V3.0.0             |
+| UMRRA1 Type 166 AUTOMOTIVE v4.0.0                | UMRRA1 Type 166: V4.0.0                                 |
+| UMRRC1 Type 193 AUTOMOTIVE v1.0.0                | UMRRC1 Type 193: V1.0.0             |
 
 ### Point cloud message wrapper library
 To add targets to the point cloud in a safe and quick fashion a
 [`point_cloud_msg_wrapper`](https://gitlab.com/ApexAI/point_cloud_msg_wrapper) library is used within
 this project's node. This project can be installed either through `rosdep` or manually by executing:
 ```
-sudo apt install ros-foxy-point-cloud-msg-wrapper
+sudo apt install ros-${ROS_DISTRO}-point-cloud-msg-wrapper
 ```
 
 To use the GUI provided, it is required to install the following package:
@@ -102,7 +109,7 @@ pip install python-can
 ## Inputs / Outputs / Configuration
 
 ### The inputs:
-The inputs are coming as network packages generated in either of the following two ways:
+The inputs are coming as network packages generated in either of the following three ways:
 - Through directly interfacing with the sensor
 - Through a provided pcap file
 - Through using the sensor simulators
@@ -111,7 +118,7 @@ These inputs are processed through the Smart Access C++ API and trigger a callba
 callback is triggered a new point cloud message is created and published.
 
 ### The outputs:
-The driver publishes the following topics per sensor, where `<N>` is the sensor index (0-based, up to 9 sensors):
+The driver publishes the following topics per sensor, where `<N>` is the sensor index (0-based, indices `0`–`9`, up to 10 sensors):
 
 | Topic                               | Message Type                         | Description                                 |
 | :---------------------------------- | :----------------------------------- | :------------------------------------------ |
@@ -125,7 +132,7 @@ The driver publishes the following topics per sensor, where `<N>` is the sensor 
 | `smart_radar/can_objectheader_<N>`  | `umrr_ros2_msgs/CanObjectHeader`     | CAN-based object list header                |
 | `smart_radar/port_faultreport_<N>`  | `umrr_ros2_msgs/PortFaultReportsMsg` | Fault reports (supported models only)       |
 
-**Fault reporting** is available for models: `umrra4_mse_v3_0_0`, `umrr9f_mse_v2_0_0`, `umrr9f_v3_2_0`, `umrr9d_v1_7_0`, `umrra4_v1_6_0`. Message types used by the driver are defined in `umrr_ros2_msgs/msg/` — see `PortTargetHeader`, `CanTargetHeader`, `PortObjectHeader`, `CanObjectHeader`, and `PortFaultReportsMsg` for full field definitions.
+**Fault reporting** is available for models: `umrra4_mse_v3_0_0`, `umrr9f_mse_v2_0_0`, `umrr9f_v3_2_0`, `umrr9d_v1_7_0`, `umrra4_v1_6_0`, `umrr9f_v4_0_0`, `umrr9d_v2_0_0`, `umrra4_v2_0_0`. Message types used by the driver are defined in `umrr_ros2_msgs/msg/` — see `PortTargetHeader`, `CanTargetHeader`, `PortObjectHeader`, `CanObjectHeader`, and `PortFaultReportsMsg` for full field definitions.
 
 ### Interface Configuration:
 For setting up a sensor with ethernet or can, the interfaces of the should be set properly prior to configuring the node.
@@ -148,6 +155,9 @@ To set up the ***sensors***, configure the following parameters:
   - Supported models are maintained in [`model_uif_catalogue.yaml`](umrr_ros2_driver/param/model_uif_catalogue.yaml).
   - The catalogue distinguishes **CAN models** and **Port models**.
   - Model version is encoded in the name (for example: `umrr96_can_v1_2_2`).
+
+- **`pub_type`**: Required publication type for the sensor (`"target"` or `"mse"`).  
+  - Must be consistent with `model`: `model` **must** contain `"mse"` when `pub_type` is `"mse"`, and **must not** contain `"mse"` when `pub_type` is `"target"`.
 
 - **`dev_id`**: Adapter ID to which the sensor is connected.  
   ***Note:*** The adapter and sensor must have the same `dev_id`.
@@ -202,47 +212,91 @@ To set up the ***adapters***, configure the following parameters:
 
 ## Mode of operations of the sensors
 The smartmicro radars come equipped with numerous features and modes of operation. Using the ros2 services provided one
-may access these modes and send commands to the sensor. A list of available sensor operations is under umrr_ros2_driver/smartmicro/user_interfaces/ after running ./smart_extract.sh.
+may access these modes and send commands to the sensor. A list of available sensor operations is under `umrr_ros2_driver/smartmicro/user_interfaces/` after running `./smart_extract.sh`.
+
+> **Note (Async response behavior):** `SetMode`, `GetMode`, `SendCommand`, and `GetStatus` are asynchronous. Each service call returns immediately once the instruction batch has been dispatched to the sensor; the actual sensor values and response codes are logged in the `smart_radar` node terminal.
 
 A ros2 `SetMode` service should be called to implement these mode changes. These are the inputs to a ros2 `SetMode` service call:
 - `params`: name/names of the mode instructions (specific to the sensor).
 - `values`: the mode of operation (specific to sensor where the modes are same).
 - `sensor_id`: the id of the sensor to which the service call should be sent.
 - `value_types`: the data types for the params `0: float32, 1: uint32, 2: uint16, 3: uint8`.
-- `section_name`: the name of the section in the instruction file.
+- `section_name`: the name of the section in the instruction file. Allowed values: `auto_interface_0dim`, `auto_interface_rrm`, `Parameter`, `Parameter_Time_Slot_Configuration`.
+- `dim_indices` (optional): element index per param for array parameters. Leave empty to address element 0 of every param.
+
+Input constraints for `SetMode`:
+- `params`, `values`, and `value_types` must have the same length.
+- `dim_indices` must be empty or have the same length as `params`.
+- Values for integer types (`1: uint32`, `2: uint16`, `3: uint8`) must not contain decimal points (and `uint16` / `uint8` values must be in `0`–`65535` / `0`–`255`).
 
 For instance, changing the `Index of center frequency (center_frequency_idx)` of a UMRR-A4 sensor to `(1)` mode would require the following call:
-`ros2 service call /smart_radar/set_radar_mode umrr_ros2_msgs/srv/SetMode "{section_name: auto_interface_0dim, sensor_id: 100, params: ['center_frequency_idx'], values: ['1'], value_types: [3]}"`
+```bash
+ros2 service call /smart_radar/set_radar_mode umrr_ros2_msgs/srv/SetMode "{section_name: auto_interface_0dim, sensor_id: 100, params: ['center_frequency_idx'], values: ['1'], value_types: [3]}"
+```
 
-A ros2 'GetMode' service can be called to get the actual sensor modes. The inputs for this call are:
+Array parameters are written element by element. For instance, setting the first two time slots of a UMRRC1 sensor:
+```bash
+ros2 service call /smart_radar/set_radar_mode umrr_ros2_msgs/srv/SetMode "{section_name: Parameter_Time_Slot_Configuration, sensor_id: 100, params: ['configured_slots', 'configured_slots'], values: ['5', '7'], value_types: [1, 1], dim_indices: [0, 1]}"
+```
+
+A ros2 `GetMode` service can be called to get the actual sensor modes. The inputs for this call are:
 - `params`: name/names of the mode instructions (specific to the sensor).
 - `sensor_id`: the id of the sensor to which the service call should be sent.
 - `param_types`: the data types for the params `0: float32, 1: uint32, 2: uint16, 3: uint8`.
-- `section_name`: the name of the section in the instruction file.
+- `section_name`: the name of the section in the instruction file. Allowed values: `auto_interface_0dim`, `auto_interface_rrm`, `Parameter`, `Parameter_Time_Slot_Configuration`.
+- `dim_indices` (optional): element index per param for array parameters. Leave empty to address element 0 of every param.
 
-For instance, getting the `Index of center frequency (center_frequency_idx)` of a UMRR-A4 sensor to `(1)` mode would require the following call:
-`ros2 service call /smart_radar/get_radar_mode umrr_ros2_msgs/srv/GetMode "{section_name: auto_interface_0dim, sensor_id: 100, params: ['center_frequency_idx'], param_types: [3]}"`
+Input constraints for `GetMode`:
+- `params` and `param_types` must have the same length.
+- `dim_indices` must be empty or have the same length as `params`.
 
-Similarly, a ros2 `SendCommand` service could be used to send commands to the sensors. There are three inputs for sending a command:
-- `command`: name of the command (specific to the sensor interface)
-- `value`: the value of the command  
+For instance, getting the `Index of center frequency (center_frequency_idx)` of a UMRR-A4 sensor would require the following call:
+```bash
+ros2 service call /smart_radar/get_radar_mode umrr_ros2_msgs/srv/GetMode "{section_name: auto_interface_0dim, sensor_id: 100, params: ['center_frequency_idx'], param_types: [3]}"
+```
+
+To read specific elements of a 1D array parameter, pass `dim_indices`. For instance, reading the first two time slots of a UMRRC1 sensor:
+```bash
+ros2 service call /smart_radar/get_radar_mode umrr_ros2_msgs/srv/GetMode "{section_name: Parameter_Time_Slot_Configuration, sensor_id: 100, params: ['configured_slots', 'configured_slots'], param_types: [1, 1], dim_indices: [0, 1]}"
+```
+
+Similarly, a ros2 `SendCommand` service could be used to send commands to the sensors. There are four inputs for sending a command:
+- `command`: name of the command (specific to the sensor interface).
+- `value`: the value of the command.
 - `sensor_id`: the id of the sensor to which the service call should be sent.
-- `section_name`: the name of the section in the instruction file.
+- `section_name`: the name of the section in the instruction file. Allowed values: `auto_interface_command`, `auto_interface_rrm_command`, `Command`.
 
 The call for such a service would be as follows:
-`ros2 service call /smart_radar/send_command umrr_ros2_msgs/srv/SendCommand "{section_name: auto_interface_command, command: "comp_eeprom_ctrl_default_param_sec", value: 2, sensor_id: 100}"`
+```bash
+ros2 service call /smart_radar/send_command umrr_ros2_msgs/srv/SendCommand "{section_name: auto_interface_command, command: 'comp_eeprom_ctrl_default_param_sec', value: 2, sensor_id: 100}"
+```
 
-Apart from commands and modes we can also access the status of the sensor using a ros2 `GetStatus` service. It has three inputs:
+To persist parameter changes (for example, section `2010` / `auto_interface_0dim`) to EEPROM:
+```bash
+ros2 service call /smart_radar/send_command umrr_ros2_msgs/srv/SendCommand "{section_name: auto_interface_command, command: 'comp_eeprom_ctrl_save_param_sec', value: 2010, sensor_id: 100}"
+```
+
+Apart from commands and modes we can also access the status of the sensor using a ros2 `GetStatus` service. It has four inputs:
 - `statuses`: name/names of the status (specific to the sensor).
 - `sensor_id`: the id of the sensor to which the service call should be sent.
-- `status_types`: the data types for the status `0: uint32, 1: uint16`.
-- `section_name`: the name of the section in the instruction file.
+- `status_types`: the data types for the status `0: uint32, 1: uint16, 2: uint8, 3: int32`.
+- `section_name`: the name of the section in the instruction file. Allowed values: `auto_interface`, `auto_interface_rrm`, `Status`, `sensor_serial_info`.
 
-The call would be like follows:
-`ros2 service call /smart_radar/get_radar_status umrr_ros2_msgs/srv/GetStatus "{section_name: auto_interface, sensor_id: 100, statuses: ["sw_version_major", "sw_version_minor"], status_types: [1, 1]}"`
+Input constraints for `GetStatus`:
+- `statuses` and `status_types` must have the same length.
+
+The call would be as follows:
+```bash
+ros2 service call /smart_radar/get_radar_status umrr_ros2_msgs/srv/GetStatus "{section_name: auto_interface, sensor_id: 100, statuses: ['sw_version_major', 'sw_version_minor'], status_types: [1, 1]}"
+```
+
+To query serial numbers from the `sensor_serial_info` section (supported models):
+```bash
+ros2 service call /smart_radar/get_radar_status umrr_ros2_msgs/srv/GetStatus "{section_name: sensor_serial_info, sensor_id: 100, statuses: ['product_serial_number', 'dsp_serial_number', 'rf_serial_number'], status_types: [0, 0, 0]}"
+```
 
 ## Configuration of the sensors
-In order to use multiple sensors (maximum of up to eight sensors) with the node the sensors should be configured separately.
+In order to use multiple sensors (maximum of up to 10 sensors, indexed `0`–`9`) with the node the sensors should be configured separately.
 The IP addresses of the sensors could be assigned using:
 - The smartmicro tool `DriveRecorder`.
 - Using the `Smart Access C++ API`
@@ -250,27 +304,28 @@ The IP addresses of the sensors could be assigned using:
 
 Each sensor has to be assigned a unique IP address!
 
-To use the ros2 `SetIp`service we require two inputs:
-- `value_ip`: the value of the ip address in decimal. For instance to set the IP to `192.168.11.64` its corresponding
-value in decimal `3232238400` should be used.
-- `sensor_id`: the sensor whose ip address is to be changed.
-
-The call for such a service would be as follows:
-`ros2 service call /smart_radar/set_ip_address umrr_ros2_msgs/srv/SetIp "{value_ip: 3232238400, sensor_id: 100}"`
-
-Note: For successful execution of this call it is important that the sensor is restarted, the ip address in the
-[`radar.params.template.yaml`](umrr_ros2_driver/param/radar.params.template.yaml) is updated and the driver is build again.
+To configure a sensor's IP address using the ROS 2 services (replaces the removed `SetIp` / `/smart_radar/set_ip_address` service):
+1. Set `ip_source_address` as a 32-bit unsigned integer (`value_types: [1]`) via `/smart_radar/set_radar_mode` (for example, `192.168.11.11` = `3232238347`):
+   ```bash
+   ros2 service call /smart_radar/set_radar_mode umrr_ros2_msgs/srv/SetMode "{section_name: auto_interface_0dim, sensor_id: 100, params: ['ip_source_address'], values: ['3232238347'], value_types: [1]}"
+   ```
+2. Persist the parameter section to EEPROM via `/smart_radar/send_command` (section `2010` for `auto_interface_0dim`):
+   ```bash
+   ros2 service call /smart_radar/send_command umrr_ros2_msgs/srv/SendCommand "{section_name: auto_interface_command, command: 'comp_eeprom_ctrl_save_param_sec', value: 2010, sensor_id: 100}"
+   ```
 
 ## Firmware download
-All the smartmicro radar sensors have independent firmware which are updated every now and than. To keep the sensor updated a firmware download
+All the smartmicro radar sensors have independent firmware which are updated every now and then. To keep the sensor updated a firmware download
 needs to be performed.
 
-A ros2 `FirmwareDownload` service should be called to implement these mode changes. There are two inputs to a ros2 service call:
+A ros2 `FirmwareDownload` service should be called to perform a firmware update on a sensor. Unlike the other sensor services, `FirmwareDownload` is synchronous and blocks until the update completes, fails, or times out (up to 5 minutes). There are two inputs to a ros2 service call:
 - `file_path`: the path where the firmware is located
 - `sensor_id`: the id of the sensor to which the service call should be sent.
 
 The call for such a service would be as follows:
-`ros2 service call /smart_radar/firmware_download umrr_ros2_msgs/srv/FirmwareDownload "{sensor_id: 100, file_path: '/path/to/firmware/file'}"`
+```bash
+ros2 service call /smart_radar/firmware_download umrr_ros2_msgs/srv/FirmwareDownload "{sensor_id: 100, file_path: '/path/to/firmware/file'}"
+```
 
 Note: The download could be performed only for one sensor at a time!
 Important: The download requires that the transfer length of the interface is set to minimum 4k!
@@ -286,6 +341,8 @@ The sensor services respond with certain value codes. The following is a lookup 
 | 6     | Invalid protection |
 | 7     | Value out of minimal bounds |
 | 8     | Value out of maximal bounds |
+| 11    | Dimension of instruction is not valid |
+| 12    | Element of instruction is not valid (e.g. index out of range) |
 
 ## RVIZ plugins and custom CAN sender
 The following RViz plugins are provided (foxy only):
@@ -298,7 +355,7 @@ The following RViz plugins are provided (foxy only):
 
 A config file is available to load all plugins in one go:
 ```
-rviz2 -d smartmicro_ros2_radars/umrr_ros2_driver/config/rviz/rviz_plugin.rviz
+rviz2 -d umrr_ros2_driver/config/rviz/rviz_config.rviz
 ```
 
 Separately, a python GUI is also provided with which it is possible to send custom CAN messages. 
@@ -317,14 +374,14 @@ Accept the agreement and get the smartaccess release
 ./smart_extract.sh
 ```
 
-Building docker container
+Building docker container (`docker-compose.yml` uses `umrr-ros:${ROS_DISTRO:-foxy}`, defaulting to `umrr-ros:foxy`)
 ```bash
-docker build . -t umrr-ros:latest
+docker build . -t umrr-ros:${ROS_DISTRO:-foxy}
 ```
 
 Building the driver with the docker container
 ```bash
-docker run --rm -v`pwd`:/code umrr-ros colcon build --packages-skip smart_rviz_plugin
+docker run --rm -v`pwd`:/code umrr-ros:${ROS_DISTRO:-foxy} colcon build --packages-skip smart_rviz_plugin
 ```
 
 Running the unit and integration tests via the docker compose
@@ -336,7 +393,7 @@ docker-compose up
 
 Getting the test coverage via the docker container
 ```bash
-docker run --rm -v`pwd`:/code umrr-ros colcon test-result --all --verbose
+docker run --rm -v`pwd`:/code umrr-ros:${ROS_DISTRO:-foxy} colcon test-result --all --verbose
 ```
 
 Stop and remove docker containers and networks
@@ -345,7 +402,7 @@ docker-compose down
 ```
 ## ARMv8 Support
 The Smart Access release which will be downloaded using the script also offers platform support for armv8. In order to build the driver on an armv8 machine, the [`CMakeLists.txt`](umrr_ros2_driver/CMakeLists.txt) should be adopted.
-Instead of using the default `lib-linux-x86_64_gcc_9` the user should plugin the `lib-linux-armv8-gcc_9` for armv8.
+Instead of using the default `lib-linux-x86_64-gcc_9` the user should plugin the `lib-linux-armv8-gcc_9` for armv8.
  
 ## Contribution
 This project is a joint effort between [smartmicro](https://www.smartmicro.com/) and [Apex.AI](https://www.apex.ai/). The initial version of the code was developed by Igor Bogoslavskyi of Apex.AI (@niosus) and was thereafter adapted and extended by smartmicro.

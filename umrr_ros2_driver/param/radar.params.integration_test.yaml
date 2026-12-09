@@ -12,7 +12,7 @@
       sensor_0:
         link_type: "eth"
         pub_type: "target"
-        model: "umrr11_v1_1_2"
+        model: "umrr9f_v4_0_0"
         dev_id: 4
         id: 100
         frame_id: "umrr"
@@ -21,10 +21,10 @@
         inst_type: "port_based"
         data_type: "port_based"
         port: 55555
-        uifname: "umrr11_t132_automotive"
-        uifmajorv: 1
-        uifminorv: 1
-        uifpatchv: 2
+        uifname: "umrr9f_t169_automotive"
+        uifmajorv: 4
+        uifminorv: 0
+        uifpatchv: 0
 
       sensor_1:
         link_type: "eth"
@@ -63,7 +63,7 @@
       sensor_3:
         link_type: "eth"
         pub_type: "target"
-        model: "umrr9d_v1_5_0"
+        model: "umrrc1_v1_0_0"
         dev_id: 4
         id: 400
         frame_id: "umrr"
@@ -72,7 +72,7 @@
         inst_type: "port_based"
         data_type: "port_based"
         port: 55555
-        uifname: "umrr9d_t152_automotive"
+        uifname: "umrrc1_t193_automotive"
         uifmajorv: 1
-        uifminorv: 5
+        uifminorv: 0
         uifpatchv: 0

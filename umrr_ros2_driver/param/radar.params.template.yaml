@@ -4,12 +4,13 @@
       adapter_0:
         hw_type: "eth"
         hw_dev_id: 4
-        hw_iface_name: "enx002432163c8d"
+        hw_iface_name: "enx1"
         port: 55555
+      
       adapter_1:
         hw_type: "can"
-        hw_dev_id: 5
-        hw_iface_name: "can0"
+        hw_dev_id: 6
+        hw_iface_name: "can1"
         baudrate: 500000
     master_data_serial_type: can_based
     master_inst_serial_type: can_based
@@ -21,13 +22,14 @@
       # src/smartmicro_ros2_radars/umrr_ros2_driver/param/model_uif_catalogue.yaml
       #
       # Tip: version is encoded in the model name (e.g. *_v1_0_3).
+      
       sensor_0:
         # The link of the sensor either 'can' or 'eth'
         link_type: "eth"
         # The publisher type of the sensor
         pub_type: "target"
         # The model of the connected sensor.
-        model: "umrra4_v1_6_0"
+        model: "umrrc1_v1_0_0"
         # Adapter id to which sensor is connected
         dev_id: 4
         # The client_id of the sensor/source, must be a unique integer.
@@ -43,32 +45,33 @@
         # The port to be used.
         port: 55555
         # The interface name of the sensor
-        uifname: "umrra4_automotive"
+        uifname: "umrrc1_t193_automotive"
         # The major version of the interface
         uifmajorv: 1
         # The minor version of the interface
-        uifminorv: 6
+        uifminorv: 0
         # The pathc version of the interface
         uifpatchv: 0
+      
       sensor_1:
         # The link of the sensor either 'can' or 'eth'
         link_type: "can"
         # The publisher type of the sensor
         pub_type: "target"
         # The model of the connected sensor. Available models umrr11, umrr9d, umrr96,
-        model: "umrra4_can_v1_6_0"
+        model: "umrr9f_can_v4_0_0"
         # The client_id of the sensor/source, must be a unique integer.
-        id: 200
+        id: 300
         # Adapter id to which sensor is connected
-        dev_id: 5
+        dev_id: 6
         inst_type: "can_based"
         data_type: "can_based"
         # The interface name of the sensor
-        uifname: "umrra4_automotive"
+        uifname: "umrr9f_t169_automotive"
         # The major version of the interface
-        uifmajorv: 1
+        uifmajorv: 4
         # The minor version of the interface
-        uifminorv: 6
+        uifminorv: 0
         # The pathc version of the interface
         uifpatchv: 0
         # The frame_id to be set to the published messages.

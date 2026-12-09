@@ -66,14 +66,25 @@ void slave_callback(ClientId clientId, PortId, BufferDescriptor buffer)
     } else if (instruction->GetSectionId() == 2010 && instruction->GetId() == 5) {
         std::cout << "UMRR9F mode range_toggle_mode get!" << std::endl;
         instruction->SetResponse(COM_INSTR_PORT_SUCCESS);
-    } else if (instruction->GetSectionId() == 2010 && instruction->GetId() == 4) {
-        std::cout << "UMRR11 mode angular_separation set!" << std::endl;
+    } else if (instruction->GetSectionId() == 2010 && instruction->GetId() == 13) {
+        std::cout << "UMRR9F v4.0.0 mode detection_sensitivity set!" << std::endl;
         instruction->SetResponse(COM_INSTR_PORT_SUCCESS);
-    } else if (instruction->GetSectionId() == 2012 && instruction->GetId() == 3) {
+    } else if (instruction->GetSectionId() == 7011 && instruction->GetId() == 0) {
+        const char * op =
+          (instruction->GetRequest() == COM_INSTR_PORT_PARAM_SET_PARAMETER) ? "set" :
+          (instruction->GetRequest() == COM_INSTR_PORT_PARAM_GET_PARAMETER) ? "get" : "request";
+        std::cout << "UMRRC1 v1.0.0 Parameter_Time_Slot_Configuration configured_slots " << op
+                  << " (dim_count=" << static_cast<unsigned>(instruction->GetDimCount())
+                  << ", dim_idx=" << instruction->GetDimElement(0)
+                  << ", value=" << instruction->GetValue() << ")!" << std::endl;
+        instruction->SetResponse(COM_INSTR_PORT_SUCCESS);
+    } else if ((instruction->GetSectionId() == 2012 || instruction->GetSectionId() == 7012) &&
+               instruction->GetId() == 3) {
         std::cout << "Software major version read!" << std::endl;
         instruction->SetResponse(COM_INSTR_PORT_SUCCESS);
-    } else if (instruction->GetSectionId() == 2012 && instruction->GetId() == 4) {
-        std::cout << "Software minorr version read!" << std::endl;
+    } else if ((instruction->GetSectionId() == 2012 || instruction->GetSectionId() == 7012) &&
+               instruction->GetId() == 4) {
+        std::cout << "Software minor version read!" << std::endl;
         instruction->SetResponse(COM_INSTR_PORT_SUCCESS);
     } else {
         std::cout << "Unknown instruction received from ROS driver!" << std::endl;
@@ -150,6 +161,9 @@ int main(int argc, char * argv[])
       stream_port(portFile);
     } else if (port == "D") {
       std::string portFile = "/code/simulator/targetlist_port_v4_1_0.bin";
+      stream_port(portFile);
+    } else if (port == "E") {
+      std::string portFile = "/code/simulator/targetlist_port_v4_2_0.bin";
       stream_port(portFile);
     } else {
       std::cout << "Invalid input!" << std::endl;

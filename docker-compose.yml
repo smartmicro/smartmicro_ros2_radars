@@ -27,10 +27,10 @@ services:
         volumes:
             - .:/code
         environment:
-            - SMART_ACCESS_CFG_FILE_PATH=/code/simulator/config_umrr11/com_lib_config.json
+            - SMART_ACCESS_CFG_FILE_PATH=/code/simulator/config_umrr9f_v4_0_0/com_lib_config.json
             - LD_LIBRARY_PATH=/code/umrr_ros2_driver/smartmicro/lib-linux-x86_64-gcc_9
         entrypoint: ["/code/simulator/simulation/out/bin/simulator"]
-        command:    ["4", "1", "1", "A"]
+        command:    ["9", "4", "0", "E"]
         networks:
             device_network:
                 ipv4_address: 172.22.10.101
@@ -42,7 +42,7 @@ services:
         volumes:
             - .:/code
         environment:
-            - SMART_ACCESS_CFG_FILE_PATH=/code/simulator/config_umrr96/com_lib_config.json
+            - SMART_ACCESS_CFG_FILE_PATH=/code/simulator/config_umrr96_v1_2_2/com_lib_config.json
             - LD_LIBRARY_PATH=/code/umrr_ros2_driver/smartmicro/lib-linux-x86_64-gcc_9
         entrypoint: ["/code/simulator/simulation/out/bin/simulator"]
         command:    ["5", "1", "2", "A"]
@@ -57,7 +57,7 @@ services:
         volumes:
             - .:/code
         environment:
-            - SMART_ACCESS_CFG_FILE_PATH=/code/simulator/config_umrr9f/com_lib_config.json
+            - SMART_ACCESS_CFG_FILE_PATH=/code/simulator/config_umrr9f_v2_1_1/com_lib_config.json
             - LD_LIBRARY_PATH=/code/umrr_ros2_driver/smartmicro/lib-linux-x86_64-gcc_9
         entrypoint: ["/code/simulator/simulation/out/bin/simulator"]
         command:    ["9", "2", "1", "C"]
@@ -72,10 +72,10 @@ services:
         volumes:
             - .:/code
         environment:
-            - SMART_ACCESS_CFG_FILE_PATH=/code/simulator/config_umrr9d/com_lib_config.json
+            - SMART_ACCESS_CFG_FILE_PATH=/code/simulator/config_umrrc1_v1_0_0/com_lib_config.json
             - LD_LIBRARY_PATH=/code/umrr_ros2_driver/smartmicro/lib-linux-x86_64-gcc_9
         entrypoint: ["/code/simulator/simulation/out/bin/simulator"]
-        command:    ["11", "1", "5", "D"]
+        command:    ["12", "1", "0", "D"]
         networks:
             device_network:
                 ipv4_address: 172.22.10.104

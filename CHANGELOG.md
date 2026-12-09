@@ -151,3 +151,20 @@ All notable changes to this project will be documented in this file. This projec
 - **Firmware Download Improvements**: Improved firmware download status reporting and busy-state handling.
 - **RViz Support Extensions**: Extended RViz service and status support.
 - **Configuration and Validation**: Updated configuration, integration tests, and documentation.
+
+## v10.0.0 - 2026-12-09
+
+### New Features
+- **New User Interfaces**: Added support for:
+  - umrr9d_t152_automotive_v2_0_0 (firmware V3.10.1)
+  - umrr9f_t169_automotive_v4_0_0 (firmware V3.3.0)
+  - umrra4_automotive_v2_0_0 (firmware V2.7.1)
+  - umrrc1_t193_automotive_v1_0_0 (firmware V1.0.0), port only
+  - umrra1_t166_b_automotive_v4_0_0
+- **Instruction Sections**: Services accept `Parameter_Time_Slot_Configuration` (set/get mode) and `sensor_serial_info` (get status).
+- **Array Parameters**: `SetMode` and `GetMode` accept an optional `dim_indices` field to address single elements of array parameters (e.g. `configured_slots`).
+- **Fault Reporting**: Extended to umrr9d_v2_0_0, umrr9f_v4_0_0 and umrra4_v2_0_0.
+- **Firmware Compatibility**: umrr9f_t169_mse_v2_0_0 now also supports firmware V1.8.0 and umrra4_mse_v3_0_0 supports firmware V1.6.0.
+
+### Breaking Changes
+- **SetIp Service Removed**: `smart_radar/set_ip_address` is removed. Set `ip_source_address` via `set_radar_mode` and persist it via `send_command` (`comp_eeprom_ctrl_save_param_sec`).
